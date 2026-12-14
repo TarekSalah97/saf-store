@@ -5,7 +5,7 @@ Women's knitwear brand, selling in Egypt. Launch: March 2027.
 ## Structure
 
 ```
-apps/web        Next.js storefront (currently: coming-soon + waitlist) — pnpm workspace
+apps/web        Next.js storefront (coming-soon + waitlist until STORE_OPEN=true, then the shop) — pnpm workspace
 apps/backend    Medusa 2 commerce backend + admin dashboard — own npm install (React 19)
 deploy/         Docker Compose stack, Caddy routing, server setup / deploy / backup scripts
 .github/        CI: lint, typecheck, builds, Docker images, release to `production`
@@ -20,6 +20,8 @@ pnpm dev                                       # http://localhost:3000
 ```
 
 Without `DATABASE_URL`, waitlist sign-ups are only logged to the console in development.
+For the shop pages, run the backend (below) and set `MEDUSA_PUBLISHABLE_KEY` (printed by the seed) in `.env.local`;
+`STORE_OPEN=true` shows the shop home at `/`. The seed's sample product is a draft — publish it in the dashboard to see it.
 
 Store backend + dashboard (needs Postgres and Redis running locally):
 
