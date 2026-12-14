@@ -1,0 +1,52 @@
+@import "tailwindcss";
+@import "@fontsource/cascadia-code/400.css";
+@import "@fontsource/cascadia-code/700.css";
+@import "@fontsource/kaushan-script/400.css";
+
+/* SAF brand tokens (Branding book, section 04) */
+@theme {
+  --color-cherry: #8e1826;
+  --color-ice: #dee9f2;
+  --color-chocolate: #3c2722;
+  --font-mono: "Cascadia Code", ui-monospace, monospace;
+  --font-sans: "Cascadia Code", ui-monospace, monospace;
+  /* placeholder until the official logo SVG / Freestyle Script web licence */
+  --font-script: "Kaushan Script", cursive;
+}
+
+body {
+  background: #fff;
+  color: var(--color-chocolate);
+  font-family: var(--font-sans);
+}
+
+/* Signature vertical stripes */
+.stripes-light {
+  background: repeating-linear-gradient(90deg, var(--color-cherry) 0 18px, var(--color-ice) 18px 36px);
+}
+.stripes-dark {
+  background: repeating-linear-gradient(90deg, var(--color-cherry) 0 18px, var(--color-chocolate) 18px 36px);
+}
+/* Horizontal stripes used as page frame in the website mockup */
+.stripes-frame {
+  background: repeating-linear-gradient(180deg, var(--color-cherry) 0 14px, var(--color-ice) 14px 28px);
+}
+
+.logo-outline {
+  -webkit-text-stroke: 1.5px #fff;
+  paint-order: stroke fill;
+  text-shadow: 3px 3px 0 rgb(255 255 255 / 0.85);
+}
+
+.field {
+  width: 100%;
+  border-radius: 9999px;
+  border: 1.5px solid var(--color-chocolate);
+  background: #fff;
+  padding: 0.75rem 1.25rem;
+  outline: none;
+}
+.field:focus {
+  border-color: var(--color-cherry);
+  box-shadow: 0 0 0 3px rgb(142 24 38 / 0.15);
+}
