@@ -5,9 +5,10 @@ Women's knitwear brand, selling in Egypt. Launch: March 2027.
 ## Structure
 
 ```
-apps/web        Next.js storefront (currently: coming-soon + waitlist)
-apps/backend    (Phase 2) Medusa commerce backend + admin dashboard
-.github/        CI: lint, typecheck, build, DB migrations
+apps/web        Next.js storefront (currently: coming-soon + waitlist) — pnpm workspace
+apps/backend    Medusa 2 commerce backend + admin dashboard — own npm install (React 19)
+deploy/         Docker Compose stack, Caddy routing, server setup / deploy / backup scripts
+.github/        CI: lint, typecheck, builds, Docker images, SSH deploy
 ```
 
 ## Local development
@@ -20,7 +21,19 @@ pnpm dev                                       # http://localhost:3000
 
 Without `DATABASE_URL`, waitlist sign-ups are only logged to the console in development.
 
-Database (Drizzle ORM, Postgres):
+Store backend + dashboard (needs Postgres and Redis running locally):
+
+```bash
+cd apps/backend
+npm install
+cp .env.template .env               # set DATABASE_URL
+npx medusa db:migrate
+npm run seed                        # Egypt region, governorate shipping, COD, sample product
+npx medusa user -e you@example.com -p yourpassword
+npm run dev                         # API http://localhost:9000, dashboard http://localhost:9000/app
+```
+
+Storefront database (Drizzle ORM, Postgres):
 
 ```bash
 pnpm --filter web db:generate   # after editing src/lib/db/schema.ts
@@ -30,19 +43,22 @@ pnpm --filter web db:migrate    # apply migrations to DATABASE_URL
 ## Deployment (free-tier first)
 
 Everything runs on **one free server** (Oracle Cloud Always Free, Arm VM, 2 cores / 12 GB RAM) using
-Docker Compose: the Next.js app, Postgres, and Caddy (free automatic HTTPS). Medusa is added to the same stack in Phase 1.
+Docker Compose: Next.js storefront, Medusa backend + dashboard, Postgres, Redis, and Caddy (free automatic HTTPS).
+
+One domain serves everything. Caddy sends `/app` (dashboard), `/admin`, `/store`, `/auth`, `/hooks`, `/static` and `/health`
+to Medusa, and everything else to the storefront. **Storefront pages must not use these paths.**
 
 - **Automatic deploy:** on every push to `main`, GitHub Actions runs lint, typecheck, build and a Docker image build,
   then connects to the server over SSH and runs `deploy/deploy.sh` (pull → build → migrate → restart).
   Repository secrets needed: `SSH_HOST`, `SSH_USER`, `SSH_KEY`.
-- **Server setup (one time):** install Docker, `git clone` this repo to `~/saf-store`,
-  `cp deploy/.env.example deploy/.env` and fill it in, then run `./deploy/deploy.sh`.
+- **Server setup (one time):** run `deploy/server-setup.sh` on a fresh Ubuntu server. It installs Docker, opens ports,
+  clones the repo, generates secrets, deploys, seeds the store and creates your dashboard login.
 - **Backups:** `deploy/backup.sh` via a nightly cron job.
-- **Fallback** if Oracle has no capacity: Hetzner CX22 (about €4/month). The same scripts work unchanged.
+- **Fallback:** any Ubuntu VPS with ≥4 GB RAM; the same scripts work unchanged. (Hetzner raised prices in 2026; check current pricing.)
 
 | Need | Choice | Cost |
 | --- | --- | --- |
-| Server (web, backend, DB) | Oracle Cloud Always Free | $0 |
+| Server (web, backend, DB) | Oracle Cloud Always Free (Pay As You Go account, $1 budget alert) | $0 |
 | DNS, CDN, SSL | Cloudflare free + Caddy | $0 |
 | Product images | Cloudflare R2 (10 GB free) | $0 |
 | Transactional email | Resend free (100/day, 3,000/month) | $0 |

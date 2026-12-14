@@ -5,5 +5,5 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p ../../backups
-docker compose exec -T db pg_dump -U saf -d saf | gzip > "../../backups/saf-$(date +%F).sql.gz"
+docker compose exec -T db pg_dumpall -U saf | gzip > "../../backups/saf-$(date +%F).sql.gz"
 find ../../backups -name 'saf-*.sql.gz' -mtime +14 -delete

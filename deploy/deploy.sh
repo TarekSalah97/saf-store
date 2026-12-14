@@ -9,9 +9,10 @@ git reset --hard origin/main
 cd deploy
 test -f .env || { echo "deploy/.env missing — copy deploy/.env.example"; exit 1; }
 
-docker compose build web migrate
-docker compose up -d db
+docker compose build web migrate backend
+docker compose up -d db redis
 docker compose --profile tools run --rm migrate
-docker compose up -d --remove-orphans web caddy
+# backend runs its own migrations on start
+docker compose up -d --remove-orphans web backend caddy
 docker image prune -f >/dev/null
 echo "Deployed $(git rev-parse --short HEAD)"

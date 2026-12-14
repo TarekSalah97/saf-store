@@ -1,0 +1,10 @@
+**/node_modules
+**/.next
+**/.medusa
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.template
+.git
+deploy/.env
+backups

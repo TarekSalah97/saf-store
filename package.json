@@ -2,11 +2,15 @@
   "name": "saf-store",
   "private": true,
   "packageManager": "pnpm@10.28.0",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "pnpm --filter web dev",
     "build": "pnpm --filter web build",
     "lint": "pnpm -r lint",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "dev:backend": "npm --prefix apps/backend run dev",
+    "build:backend": "npm --prefix apps/backend run build"
   }
 }

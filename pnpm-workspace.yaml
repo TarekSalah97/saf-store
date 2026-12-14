@@ -1,7 +1,13 @@
 packages:
-  - apps/*
+  - apps/web
   - packages/*
+  # apps/backend (Medusa) uses its own npm install to keep React 18 separate
 ignoredBuiltDependencies:
   - unrs-resolver
+  - "@medusajs/telemetry"
+  - protobufjs
 onlyBuiltDependencies:
   - sharp
+  - "@swc/core"
+  - esbuild
+  - msgpackr-extract

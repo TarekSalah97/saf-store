@@ -1,4 +1,14 @@
 {$DOMAIN} {
 	encode zstd gzip
-	reverse_proxy web:3000
+
+	# Medusa backend: dashboard, APIs, uploaded images
+	@backend path /app /app/* /admin/* /store/* /auth/* /hooks/* /static/* /health
+	handle @backend {
+		reverse_proxy backend:9000
+	}
+
+	# Everything else: the Next.js storefront
+	handle {
+		reverse_proxy web:3000
+	}
 }

@@ -61,6 +61,9 @@ if [ ! -f "$APP_DIR/deploy/.env" ]; then
 DOMAIN=:80
 SITE_URL=http://$IP
 POSTGRES_PASSWORD=$(openssl rand -hex 24)
+JWT_SECRET=$(openssl rand -hex 32)
+COOKIE_SECRET=$(openssl rand -hex 32)
+MEDUSA_PUBLISHABLE_KEY=
 EOF
   chmod 600 "$APP_DIR/deploy/.env"
 fi
@@ -72,6 +75,28 @@ echo "==> First deploy (takes a few minutes)"
 chmod +x "$APP_DIR"/deploy/*.sh
 sudo -u "$USER" sg docker -c "$APP_DIR/deploy/deploy.sh"
 
+echo "==> Waiting for the store backend to start"
+for _ in $(seq 1 60); do curl -fsS http://localhost/health >/dev/null 2>&1 && break; sleep 5; done
+
+cd "$APP_DIR/deploy"
+if ! grep -q '^MEDUSA_PUBLISHABLE_KEY=pk_' .env; then
+  echo "==> Setting up the store (Egypt region, shipping zones, Cash on Delivery)"
+  SEED_OUT="$(sg docker -c "docker compose exec -T backend npx medusa exec ./src/scripts/seed.js" 2>&1 | tee /dev/stderr)"
+  PK="$(printf '%s' "$SEED_OUT" | grep -o 'pk_[a-f0-9]*' | tail -1 || true)"
+  if [ -n "$PK" ]; then
+    sed -i "s/^MEDUSA_PUBLISHABLE_KEY=.*/MEDUSA_PUBLISHABLE_KEY=$PK/" .env
+    sg docker -c "docker compose up -d web" >/dev/null
+  fi
+
+  echo
+  echo "==> Create your dashboard login"
+  read -rp "Admin email: " ADMIN_EMAIL
+  read -rsp "Admin password (min 8 chars): " ADMIN_PASS; echo
+  sg docker -c "docker compose exec -T backend npx medusa user -e '$ADMIN_EMAIL' -p '$ADMIN_PASS'"
+  unset ADMIN_PASS
+fi
+cd "$HOME"
+
 echo
 echo "================================================================"
 echo " STEP B: add these on GitHub → saf-store → Settings →"
@@ -82,4 +107,6 @@ echo "SSH_USER = $USER"
 echo "SSH_KEY  = (everything below, including the BEGIN and END lines)"
 cat ~/.ssh/gh_actions
 echo
-echo "Done. Open http://$IP in your browser."
+echo "Done."
+echo "  Website:   http://$IP"
+echo "  Dashboard: http://$IP/app"

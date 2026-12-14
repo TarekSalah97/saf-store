@@ -25,18 +25,37 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm build
 
+  backend:
+    name: Backend build (Medusa)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/backend
+    env:
+      MEDUSA_DISABLE_TELEMETRY: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/backend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npx medusa build
+
   docker:
     name: Docker image builds
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: docker build -f apps/web/Dockerfile --target runner -t saf-web .
+      - run: docker build -f apps/backend/Dockerfile -t saf-backend .
 
   deploy:
     # Deploys main to the server over SSH once CI passes.
     # Skipped until the SSH_HOST, SSH_USER and SSH_KEY repository secrets exist.
     name: Deploy to server
-    needs: [check, docker]
+    needs: [check, backend, docker]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production

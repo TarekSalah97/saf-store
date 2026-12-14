@@ -4,3 +4,10 @@ node_modules
 .DS_Store
 .vercel
 .next
+
+# backend
+apps/backend/.medusa
+apps/backend/static
+apps/backend/uploads
+apps/backend/.env
+dump.rdb
