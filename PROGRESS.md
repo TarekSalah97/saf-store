@@ -52,6 +52,15 @@ Each work session picks up from here. Update it at the end of every session.
 - [ ] Nice-to-have: product JSON-LD, "related products", search
 - Known: a missing product/category shows the not-found page but with HTTP 200 (streamed); revisit in Phase 4 SEO.
 
+## Sample products (for review only)
+- 14 SAMPLE products from the SS27 line sheet (PDF pages 2–3): 3 sets, 2 jackets (from the sets, in Cardigans — the line sheet has no
+  cardigans), 7 tops, 2 trousers (no category; shown in Shop all). Sketch images in `apps/web/public/demo-products/`, prices and
+  descriptions are placeholders, colours named from yarn codes (see `SWATCHES` in `apps/web/src/lib/shop.ts`).
+- Script `apps/backend/src/scripts/demo-products.ts`, tagged `metadata.demo = true`. On the server, from `~/saf-store/deploy`:
+  - add: `docker compose exec backend npx medusa exec ./src/scripts/demo-products.js`
+  - **remove before real launch**: `docker compose exec backend npx medusa exec ./src/scripts/demo-products.js remove`
+- Home category tiles use sketch images from `apps/web/public/categories/` (Cardigans tile = SET 03 jackets). Replace with real photos later.
+
 ## Next up (suggested order)
 1. Phase 3: Cash on Delivery checkout — the store is open but customers can't order yet
 2. Nightly backups copied to R2 (today they stay on the server only; photos are already safe in R2)

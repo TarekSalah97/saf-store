@@ -31,27 +31,52 @@ async function Featured() {
   return <ProductGrid products={products} />;
 }
 
+/** Tile images in public/categories/, by category handle (sketches from the SS27 line sheet). */
+const CATEGORY_IMAGES: Record<string, string> = {
+  tops: "/categories/tops.webp",
+  cardigans: "/categories/cardigans.webp",
+  sets: "/categories/sets.webp",
+};
+
 async function CategoryTiles() {
   await connection();
   const categories = await listCategories();
   if (!categories.length) return null;
   return (
-    <ul className="grid grid-cols-3 gap-2 sm:gap-4">
-      {categories.map((c, i) => (
-        <li key={c.id}>
-          <Link
-            href={`/shop/${c.handle}`}
-            className={`group flex h-24 items-end justify-between rounded-2xl p-3 sm:h-44 sm:p-5 ${
-              ["bg-cherry text-white", "bg-ice", "bg-chocolate text-white"][i % 3]
-            }`}
-          >
-            <span className="text-sm font-bold sm:text-xl">{c.name}</span>
-            <span aria-hidden="true" className="hidden text-xl transition sm:inline group-hover:translate-x-1">
-              →
-            </span>
-          </Link>
-        </li>
-      ))}
+    <ul className="grid grid-cols-3 gap-2 sm:gap-5">
+      {categories.map((c, i) => {
+        const image = CATEGORY_IMAGES[c.handle];
+        return (
+          <li key={c.id}>
+            <Link href={`/shop/${c.handle}`} className="group block overflow-hidden rounded-2xl">
+              <div className="relative aspect-square overflow-hidden bg-ice">
+                {image ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- small static image
+                  <img
+                    src={image}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-contain p-2 transition duration-500 group-hover:scale-105 sm:p-4"
+                  />
+                ) : (
+                  <div className="stripes-light h-full w-full opacity-60" aria-hidden="true" />
+                )}
+              </div>
+              <div
+                className={`flex items-center justify-between px-3 py-2.5 text-white sm:px-5 sm:py-4 ${
+                  i % 2 ? "bg-chocolate" : "bg-cherry"
+                }`}
+              >
+                <span className="text-sm font-bold sm:text-xl">{c.name}</span>
+                <span aria-hidden="true" className="hidden text-xl transition group-hover:translate-x-1 sm:inline">
+                  →
+                </span>
+              </div>
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }
