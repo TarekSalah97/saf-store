@@ -33,6 +33,7 @@ Each work session picks up from here. Update it at the end of every session.
 - [ ] Optional: Cloudflare R2 for product images (env vars ready)
 
 ## Phase 2 — Storefront (in progress)
+- [x] 2026-12-14: store opened — `STORE_OPEN` now defaults to `true` (shop home replaces the coming-soon/waitlist page)
 - [x] 2026-12-14: Home, shop/category/collection, product page, size guide, cart (branch `phase-2-storefront`)
   - Launch switch `STORE_OPEN` (deploy/.env, read at request time): `false` keeps the coming-soon + waitlist at `/`;
     shop pages are a hidden preview (reachable by URL, `noindex`). `true` shows the shop home. Apply with `docker compose up -d web`.
