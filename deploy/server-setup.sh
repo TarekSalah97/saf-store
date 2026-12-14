@@ -58,8 +58,17 @@ sg docker -c "$APP_DIR/deploy/deploy.sh"
 git rev-parse HEAD > "$HOME/.saf-deployed"
 flock -u 9
 
-echo "==> Waiting for the store backend"
-for _ in $(seq 1 60); do curl -fsS http://localhost/health >/dev/null 2>&1 && break; sleep 5; done
+echo "==> Waiting for the store backend (first start runs database migrations; can take several minutes)"
+READY=""
+for _ in $(seq 1 240); do
+  if curl -fsS http://localhost/health >/dev/null 2>&1; then READY=1; break; fi
+  sleep 5
+done
+if [ -z "$READY" ]; then
+  echo "The backend did not become healthy within 20 minutes. Last log lines:"
+  sg docker -c "docker compose -f $APP_DIR/deploy/docker-compose.yml logs backend --tail 40" || true
+  exit 1
+fi
 
 cd deploy
 if ! grep -q '^MEDUSA_PUBLISHABLE_KEY=pk_' .env; then
