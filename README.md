@@ -72,8 +72,14 @@ to Medusa, and everything else to the storefront. **Storefront pages must not us
 ## Brand
 
 Colours: cherry `#8E1826`, ice blue `#DEE9F2`, dark chocolate `#3C2722`, white.
-Type: Cascadia Code (UI); the logo uses Freestyle Script and will be delivered as an SVG.
-The logo font on the site is a temporary stand-in (Kaushan Script) until that SVG arrives.
-Logo rules: keep the outline; the tagline always sits on a plain stripe, never over stripes.
+Type: Cascadia Code (UI). Logo: Freestyle Script wordmark + Cascadia Code Bold tagline.
+
+Official logo files (vectors extracted from the brand book, page 7) are in `apps/web/public/brand/`:
+`saf-logo-light.svg` (brown, for light stripes), `saf-logo-dark.svg` (white, for dark stripes) and
+`saf-wordmark-brown/white.svg` (no tagline, for small spaces). Favicon and app icons live in `apps/web/src/app/`
+(icon.svg, favicon.ico, apple-icon.png) and `apps/web/public/icon-*.png`. The dashboard uses the same favicon and
+shows the logo on its login page (`apps/backend/src/admin`).
+Logo rules: brown on light stripes, white on dark stripes; keep the outline; min 60px; never stretch, rotate,
+add effects or change the font.
 
 See `PROGRESS.md` for the roadmap and status.

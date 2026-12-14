@@ -23,6 +23,10 @@ module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
     redisUrl,
+    // Secure (HTTPS-only) login cookies once the site runs on https; plain http before the domain exists
+    cookieOptions: {
+      secure: (process.env.MEDUSA_BACKEND_URL || "").startsWith("https://"),
+    },
     workerMode: (process.env.MEDUSA_WORKER_MODE as "shared" | "worker" | "server") || "shared",
     http: {
       storeCors: process.env.STORE_CORS!,
@@ -36,6 +40,29 @@ module.exports = defineConfig({
     // Dashboard is served by the backend at /app
     backendUrl: process.env.MEDUSA_BACKEND_URL || "/",
     disable: process.env.DISABLE_MEDUSA_ADMIN === "true",
+    // Replace the dashboard's blank favicon with the SAF icon (build time only)
+    // Medusa merges this with its own Vite config, so return only additions.
+    vite: () => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const fs = require("node:fs") as typeof import("node:fs")
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const path = require("node:path") as typeof import("node:path")
+      const icon = fs.readFileSync(path.join(process.cwd(), "src/admin/assets/icon.svg")).toString("base64")
+      return {
+        plugins: [
+          {
+            name: "saf-favicon",
+            transformIndexHtml: (html: string) =>
+              html
+                .replace(
+                  /<link rel="icon"[^>]*data-placeholder-favicon[^>]*>/,
+                  `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,${icon}" />`
+                )
+                .replace("<head>", "<head><title>SAF Dashboard</title>"),
+          },
+        ],
+      }
+    },
   },
   modules: [
     ...(redisUrl

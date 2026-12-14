@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource/cascadia-code/400.css";
 @import "@fontsource/cascadia-code/700.css";
-@import "@fontsource/kaushan-script/400.css";
 
 /* SAF brand tokens (Branding book, section 04) */
 @theme {
@@ -10,8 +9,6 @@
   --color-chocolate: #3c2722;
   --font-mono: "Cascadia Code", ui-monospace, monospace;
   --font-sans: "Cascadia Code", ui-monospace, monospace;
-  /* placeholder until the official logo SVG / Freestyle Script web licence */
-  --font-script: "Kaushan Script", cursive;
 }
 
 body {
@@ -32,11 +29,6 @@ body {
   background: repeating-linear-gradient(180deg, var(--color-cherry) 0 14px, var(--color-ice) 14px 28px);
 }
 
-.logo-outline {
-  -webkit-text-stroke: 1.5px #fff;
-  paint-order: stroke fill;
-  text-shadow: 3px 3px 0 rgb(255 255 255 / 0.85);
-}
 
 .field {
   width: 100%;

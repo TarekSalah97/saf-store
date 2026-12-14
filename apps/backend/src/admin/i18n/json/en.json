@@ -1,0 +1,11 @@
+{
+  "login": {
+    "title": "Welcome to SAF",
+    "hint": "Sign in to manage the store"
+  },
+  "invite": {
+    "title": "Welcome to SAF",
+    "successHint": "Your SAF dashboard account is ready.",
+    "successAction": "Open the dashboard"
+  }
+}

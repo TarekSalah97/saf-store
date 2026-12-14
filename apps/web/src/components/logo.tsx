@@ -1,18 +1,32 @@
+/* eslint-disable @next/next/no-img-element -- static SVG; next/image adds nothing here */
+
 /**
- * Temporary text logo. Replace with the official SVG from the brand designer
- * (public/brand/saf-logo.svg) once available — brand rules forbid changing the font.
+ * Official SAF logo, extracted as vectors from the brand book (Freestyle Script wordmark
+ * with outline + Cascadia Code Bold tagline). Files live in public/brand/.
+ *
+ * Brand rules: brown logo on light stripes, white logo on dark stripes; always keep the
+ * outline; never stretch, rotate, recolour or re-typeset it. Minimum width 60px.
  */
-export function Logo({ tone = "brown", className = "" }: { tone?: "brown" | "white"; className?: string }) {
-  const color = tone === "brown" ? "text-chocolate" : "text-white";
+type Props = {
+  /** "light" = brown logo for light backgrounds, "dark" = white logo for dark stripes */
+  variant?: "light" | "dark"
+  /** Wordmark only (no tagline) for small spaces like the header */
+  compact?: boolean
+  className?: string
+  priority?: boolean
+}
+
+export function Logo({ variant = "light", compact = false, className = "", priority = false }: Props) {
+  const src = compact
+    ? `/brand/saf-wordmark-${variant === "light" ? "brown" : "white"}.svg`
+    : `/brand/saf-logo-${variant}.svg`
   return (
-    <div className={`inline-flex flex-col items-center ${className}`}>
-      <span className={`font-script text-7xl leading-none sm:text-8xl ${color} logo-outline`}>SAF</span>
-      {/* Brand rule: tagline always on a plain stripe, never over stripes */}
-      <span
-        className={`mt-2 px-3 py-1 text-[10px] font-bold tracking-[0.18em] sm:text-sm ${color} ${tone === "brown" ? "bg-ice" : "bg-chocolate"}`}
-      >
-        EVERYDAY JUST GOT ELEVATED
-      </span>
-    </div>
-  );
+    <img
+      src={src}
+      alt="SAF — Everyday just got elevated"
+      className={`h-auto select-none ${className}`}
+      draggable={false}
+      fetchPriority={priority ? "high" : undefined}
+    />
+  )
 }

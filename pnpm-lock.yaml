@@ -13,9 +13,6 @@ importers:
       '@fontsource/cascadia-code':
         specifier: ^5.3.1
         version: 5.3.1
-      '@fontsource/kaushan-script':
-        specifier: ^5.3.1
-        version: 5.3.1
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.15.6)(knex@3.2.10(pg@8.23.1))(pg@8.23.1)(postgres@4.3.0)
@@ -641,9 +638,6 @@ packages:
 
   '@fontsource/cascadia-code@5.3.1':
     resolution: {integrity: sha512-UukM62URyEH160JylQTD/Ual6ltRv25wl1yubg0SYr294E7znatdIsPEZu4jqCtpFX2v+hlHeKF+l/wrOnlrog==}
-
-  '@fontsource/kaushan-script@5.3.1':
-    resolution: {integrity: sha512-rpqZeyeDw4c6imBUyq7gly64QyfKpI76WaPzZtOFyTx9kXidjtFVnEZeAyJgBPjT5/ruHccANYn+/hQNLDENHA==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3137,8 +3131,6 @@ snapshots:
       levn: 0.4.1
 
   '@fontsource/cascadia-code@5.3.1': {}
-
-  '@fontsource/kaushan-script@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

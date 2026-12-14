@@ -7,7 +7,7 @@ Each work session picks up from here. Update it at the end of every session.
 - Stack: Next.js storefront + Medusa backend/admin + Postgres
 - Payments: Cash on Delivery + Paymob (cards, wallets). Shipping: local courier (TBD), rates per governorate
 - **Cost policy: always the free or cheapest plan.** Hosting: one Oracle Cloud Always Free VM (Docker Compose: web + Postgres + Caddy, Medusa later); Cloudflare free; R2 for images; Resend free for email. Vercel is not used because its free plan forbids commercial use.
-- Domain: TBD
+- Domain: TBD. Until it exists the site runs on http; the dashboard login cookie is non-secure on http and switches to secure automatically when MEDUSA_BACKEND_URL is https.
 - Oracle: account `safstore`, region Frankfurt, upgraded to Pay As You Go (still free), budget alert `safe-spend-limit` emails at any spend. Network `saf-vcn` with ports 80/443 open. Server `saf-server` created 2026-12-14 (A1.Flex 2 OCPU / 12 GB, Ubuntu 24.04, AD-2), public IP 130.61.147.186, user `ubuntu`.
 - Prices are VAT-inclusive with 14% Egyptian VAT configured. **Confirm with the owner whether SAF is VAT-registered**; if not, set the Egypt tax rate to 0 in the dashboard.
 - Shipping fees in the seed are placeholders (60/75/85/100/130 EGP by zone, free from 2,000 EGP). Owner to confirm real courier rates.
@@ -19,7 +19,7 @@ Each work session picks up from here. Update it at the end of every session.
 - [x] Docker Compose stack, deploy + backup scripts
 - [x] Oracle VM created (130.61.147.186)
 - [ ] Run `deploy/server-setup.sh` on it (deploy key + clone first). Deploys are pull-based: CI → `production` branch → server cron.
-- [ ] Replace placeholder logo with official SVG (waiting on asset)
+- [x] Official logo extracted as vectors from the brand book; favicon + app icons; dashboard favicon, login logo, "Welcome to SAF" texts
 
 ## Phase 1 — Commerce backend + admin dashboard ✅ (code done)
 - [x] Medusa 2.24 in `apps/backend` (own npm install; React 19)

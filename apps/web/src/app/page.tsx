@@ -16,10 +16,8 @@ export default function ComingSoon() {
 
       <main className="stripes-frame flex-1 px-3 py-3 sm:px-6 sm:py-6">
         <div className="mx-auto flex max-w-5xl flex-col bg-white">
-          <header className="stripes-light flex justify-center py-10 sm:py-14">
-            <div className="bg-ice/0 px-6">
-              <Logo />
-            </div>
+          <header className="stripes-light flex justify-center px-6 py-10 sm:py-14">
+            <Logo priority className="w-64 sm:w-80" />
           </header>
 
           <section className="grid gap-10 px-6 py-12 sm:px-12 md:grid-cols-2 md:items-center">
