@@ -12,16 +12,16 @@ Each work session picks up from here. Update it at the end of every session.
 - Prices are VAT-inclusive with 14% Egyptian VAT configured. **Confirm with the owner whether SAF is VAT-registered**; if not, set the Egypt tax rate to 0 in the dashboard.
 - Shipping fees in the seed are placeholders (60/75/85/100/130 EGP by zone, free from 2,000 EGP). Owner to confirm real courier rates.
 
-## Phase 0 — Waitlist & pipeline ✅ (code done)
+## Phase 0 — Waitlist & pipeline ✅ (live)
 - [x] pnpm monorepo, Next.js 16 app, brand tokens
 - [x] Coming-soon page with waitlist (name, mobile, email) → Postgres
 - [x] CI: lint, typecheck, build, Docker build; auto-deploy via `production` branch
 - [x] Docker Compose stack, deploy + backup scripts
 - [x] Oracle VM created (130.61.147.186)
-- [ ] Run `deploy/server-setup.sh` on it (deploy key + clone first). Deploys are pull-based: CI → `production` branch → server cron.
+- [x] Server set up 2026-12-14: site http://130.61.147.186, dashboard /app (owner login tareksalah724@gmail.com). Deploys are pull-based: CI → `production` branch → server cron (log: ~/deploy.log).
 - [x] Official logo extracted as vectors from the brand book; favicon + app icons; dashboard favicon, login logo, "Welcome to SAF" texts
 
-## Phase 1 — Commerce backend + admin dashboard ✅ (code done)
+## Phase 1 — Commerce backend + admin dashboard ✅ (live)
 - [x] Medusa 2.24 in `apps/backend` (own npm install; React 19)
 - [x] Seed: store "SAF", EGP, Egypt region, Cash on Delivery (`pp_system_default`), 14% VAT inclusive,
       Alexandria warehouse, 5 shipping zones covering all 27 governorates, free shipping ≥ 2,000 EGP,
