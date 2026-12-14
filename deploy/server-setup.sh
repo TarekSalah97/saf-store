@@ -49,9 +49,9 @@ flock 9
 
 echo "==> Scheduling auto-deploy (every 2 min) and nightly backups"
 chmod +x deploy/*.sh
-( crontab -l 2>/dev/null | grep -v -e auto-deploy.sh -e backup.sh
+{ { crontab -l 2>/dev/null || true; } | { grep -v -e auto-deploy.sh -e backup.sh || true; }
   echo "*/2 * * * * $APP_DIR/deploy/auto-deploy.sh >> $HOME/deploy.log 2>&1"
-  echo "0 3 * * * $APP_DIR/deploy/backup.sh >> $HOME/backup.log 2>&1" ) | crontab -
+  echo "0 3 * * * $APP_DIR/deploy/backup.sh >> $HOME/backup.log 2>&1"; } | crontab -
 
 echo "==> First deploy (10–15 minutes on first build)"
 sg docker -c "$APP_DIR/deploy/deploy.sh"
@@ -76,7 +76,7 @@ INVITE=""
 if [ -n "${ADMIN_EMAIL:-}" ]; then
   echo "==> Inviting $ADMIN_EMAIL to the dashboard"
   OUT="$(sg docker -c "docker compose exec -T backend npx medusa user -e '$ADMIN_EMAIL' --invite" 2>&1 || true)"
-  TOKEN="$(printf '%s' "$OUT" | grep -o 'token=[A-Za-z0-9._-]*' | head -1 | cut -d= -f2)"
+  TOKEN="$(printf '%s' "$OUT" | grep -o 'token=[A-Za-z0-9._-]*' | head -1 | cut -d= -f2 || true)"
   [ -n "$TOKEN" ] && INVITE="http://$IP/app/invite?token=$TOKEN"
 fi
 
