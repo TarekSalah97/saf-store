@@ -48,11 +48,14 @@ Docker Compose: Next.js storefront, Medusa backend + dashboard, Postgres, Redis,
 One domain serves everything. Caddy sends `/app` (dashboard), `/admin`, `/store`, `/auth`, `/hooks`, `/static` and `/health`
 to Medusa, and everything else to the storefront. **Storefront pages must not use these paths.**
 
-- **Automatic deploy:** on every push to `main`, GitHub Actions runs lint, typecheck, build and a Docker image build,
-  then connects to the server over SSH and runs `deploy/deploy.sh` (pull → build → migrate → restart).
-  Repository secrets needed: `SSH_HOST`, `SSH_USER`, `SSH_KEY`.
-- **Server setup (one time):** run `deploy/server-setup.sh` on a fresh Ubuntu server. It installs Docker, opens ports,
-  clones the repo, generates secrets, deploys, seeds the store and creates your dashboard login.
+- **Automatic deploy:** on every push to `main`, GitHub Actions runs lint, typecheck, builds and Docker image builds.
+  If everything passes, it moves the `production` branch to that commit. The server checks `production` every
+  2 minutes (`deploy/auto-deploy.sh` via cron) and redeploys. No GitHub secrets or inbound SSH needed.
+  Deploy log on the server: `~/deploy.log`.
+- **Server setup (one time):** create a key on the server (`ssh-keygen -t ed25519 -N "" -f ~/.ssh/github_repo`),
+  add its `.pub` as a read-only **deploy key** on GitHub, clone the repo to `~/saf-store`, then run
+  `ADMIN_EMAIL=you@example.com bash ~/saf-store/deploy/server-setup.sh`. It installs Docker, opens ports, generates
+  secrets, deploys, seeds the store, schedules auto-deploy + backups, and prints a dashboard invite link.
 - **Backups:** `deploy/backup.sh` via a nightly cron job.
 - **Fallback:** any Ubuntu VPS with ≥4 GB RAM; the same scripts work unchanged. (Hetzner raised prices in 2026; check current pricing.)
 

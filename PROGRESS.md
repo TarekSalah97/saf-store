@@ -15,10 +15,10 @@ Each work session picks up from here. Update it at the end of every session.
 ## Phase 0 — Waitlist & pipeline ✅ (code done)
 - [x] pnpm monorepo, Next.js 16 app, brand tokens
 - [x] Coming-soon page with waitlist (name, mobile, email) → Postgres
-- [x] CI: lint, typecheck, build, Docker build; SSH auto-deploy
+- [x] CI: lint, typecheck, build, Docker build; auto-deploy via `production` branch
 - [x] Docker Compose stack, deploy + backup scripts
 - [x] Oracle VM created (130.61.147.186)
-- [ ] Run `deploy/server-setup.sh` on it, add SSH secrets (owner action)
+- [ ] Run `deploy/server-setup.sh` on it (deploy key + clone first). Deploys are pull-based: CI → `production` branch → server cron.
 - [ ] Replace placeholder logo with official SVG (waiting on asset)
 
 ## Phase 1 — Commerce backend + admin dashboard ✅ (code done)

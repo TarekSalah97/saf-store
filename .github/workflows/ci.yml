@@ -1,4 +1,4 @@
-name: CI / Deploy
+name: CI / Release
 
 on:
   pull_request:
@@ -51,26 +51,15 @@ jobs:
       - run: docker build -f apps/web/Dockerfile --target runner -t saf-web .
       - run: docker build -f apps/backend/Dockerfile -t saf-backend .
 
-  deploy:
-    # Deploys main to the server over SSH once CI passes.
-    # Skipped until the SSH_HOST, SSH_USER and SSH_KEY repository secrets exist.
-    name: Deploy to server
+  promote:
+    # Moves the `production` branch to this commit once every check passed.
+    # The server polls that branch every 2 minutes and deploys it (deploy/auto-deploy.sh).
+    name: Release to production
     needs: [check, backend, docker]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: production
-    env:
-      SSH_HOST: ${{ secrets.SSH_HOST }}
+    permissions:
+      contents: write
     steps:
-      - name: Deploy over SSH
-        if: env.SSH_HOST != ''
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          command_timeout: 30m
-          script: cd ~/saf-store && ./deploy/deploy.sh
-      - name: Not configured yet
-        if: env.SSH_HOST == ''
-        run: echo "SSH secrets not set — skipping deploy."
+      - uses: actions/checkout@v4
+      - run: git push --force origin HEAD:refs/heads/production
