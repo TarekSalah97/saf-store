@@ -8,7 +8,7 @@ Each work session picks up from here. Update it at the end of every session.
 - Payments: Cash on Delivery + Paymob (cards, wallets). Shipping: local courier (TBD), rates per governorate
 - **Cost policy: always the free or cheapest plan.** Hosting: one Oracle Cloud Always Free VM (Docker Compose: web + Postgres + Caddy, Medusa later); Cloudflare free; R2 for images; Resend free for email. Vercel is not used because its free plan forbids commercial use.
 - Domain: TBD
-- Oracle: account `safstore`, region Frankfurt, upgraded to Pay As You Go (still free), budget alert `safe-spend-limit` emails at any spend. Network `saf-vcn` with ports 80/443 open. Server `saf-server` (A1.Flex 2 OCPU / 12 GB, Ubuntu 24.04) not yet created: free capacity was full on 2026-12-14; retry after the upgrade completes.
+- Oracle: account `safstore`, region Frankfurt, upgraded to Pay As You Go (still free), budget alert `safe-spend-limit` emails at any spend. Network `saf-vcn` with ports 80/443 open. Server `saf-server` created 2026-12-14 (A1.Flex 2 OCPU / 12 GB, Ubuntu 24.04, AD-2), public IP 130.61.147.186, user `ubuntu`.
 - Prices are VAT-inclusive with 14% Egyptian VAT configured. **Confirm with the owner whether SAF is VAT-registered**; if not, set the Egypt tax rate to 0 in the dashboard.
 - Shipping fees in the seed are placeholders (60/75/85/100/130 EGP by zone, free from 2,000 EGP). Owner to confirm real courier rates.
 
@@ -17,7 +17,8 @@ Each work session picks up from here. Update it at the end of every session.
 - [x] Coming-soon page with waitlist (name, mobile, email) → Postgres
 - [x] CI: lint, typecheck, build, Docker build; SSH auto-deploy
 - [x] Docker Compose stack, deploy + backup scripts
-- [ ] Create the Oracle VM (waiting on capacity/upgrade), run `deploy/server-setup.sh`, add SSH secrets (owner action)
+- [x] Oracle VM created (130.61.147.186)
+- [ ] Run `deploy/server-setup.sh` on it, add SSH secrets (owner action)
 - [ ] Replace placeholder logo with official SVG (waiting on asset)
 
 ## Phase 1 — Commerce backend + admin dashboard ✅ (code done)
