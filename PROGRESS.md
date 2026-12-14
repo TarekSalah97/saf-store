@@ -7,7 +7,7 @@ Each work session picks up from here. Update it at the end of every session.
 - Stack: Next.js storefront + Medusa backend/admin + Postgres
 - Payments: Cash on Delivery + Paymob (cards, wallets). Shipping: local courier (TBD), rates per governorate
 - **Cost policy: always the free or cheapest plan.** Hosting: one Oracle Cloud Always Free VM (Docker Compose: web + Postgres + Caddy, Medusa later); Cloudflare free; R2 for images; Resend free for email. Vercel is not used because its free plan forbids commercial use.
-- Domain: TBD. When bought: DNS A records `@` and `www` → 130.61.147.186 (Cloudflare: DNS only / grey cloud at first), then on the server `bash ~/saf-store/deploy/set-domain.sh example.com` (sets DOMAIN/SITE_URL, rebuilds, Caddy gets HTTPS). Until it exists the site runs on http; the dashboard login cookie is non-secure on http and switches to secure automatically when MEDUSA_BACKEND_URL is https.
+- Domain: **safknit.com** (Cloudflare Registrar, bought 2026-12-14). Setup: DNS A records `@` and `www` → 130.61.147.186 (Cloudflare: DNS only / grey cloud at first), then on the server `bash ~/saf-store/deploy/set-domain.sh example.com` (sets DOMAIN/SITE_URL, rebuilds, Caddy gets HTTPS). Until it exists the site runs on http; the dashboard login cookie is non-secure on http and switches to secure automatically when MEDUSA_BACKEND_URL is https.
 - Oracle: account `safstore`, region Frankfurt, upgraded to Pay As You Go (still free), budget alert `safe-spend-limit` emails at any spend. Network `saf-vcn` with ports 80/443 open. Server `saf-server` created 2026-12-14 (A1.Flex 2 OCPU / 12 GB, Ubuntu 24.04, AD-2), public IP 130.61.147.186, user `ubuntu`.
 - Prices are VAT-inclusive with 14% Egyptian VAT configured. **Confirm with the owner whether SAF is VAT-registered**; if not, set the Egypt tax rate to 0 in the dashboard.
 - Shipping fees in the seed are placeholders (60/75/85/100/130 EGP by zone, free from 2,000 EGP). Owner to confirm real courier rates.
@@ -58,4 +58,4 @@ Each work session picks up from here. Update it at the end of every session.
 
 ## Phase 4 — Launch
 - [ ] SEO, analytics, Meta Pixel, performance, QA, domain
-- [ ] At launch: set `STORE_OPEN=true` and remove the `noindex` in `apps/web/src/app/(store)/layout.tsx`
+- [x] Store open (`STORE_OPEN=true`), shop pages indexable (noindex removed 2026-12-14)
