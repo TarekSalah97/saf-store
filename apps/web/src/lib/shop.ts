@@ -27,6 +27,16 @@ const SWATCHES: Record<string, string> = {
   chocolate: "#3c2722",
   white: "#ffffff",
   black: "#1a1a1a",
+  // SS27 line-sheet colours (yarn codes in brackets)
+  sand: "#d3b98f", // 836
+  stone: "#75706a", // 1705
+  burgundy: "#3d0c14", // 3694
+  camel: "#b0936c", // 666
+  espresso: "#241008", // 6745
+  sage: "#566b4e", // 8161
+  ivory: "#f7efdd", // 101
+  navy: "#0e1230", // 4121
+  brown: "#2e1a10", // 6920
 };
 
 export function swatchFor(value: string, metadata?: Record<string, unknown> | null) {
