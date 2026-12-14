@@ -43,6 +43,8 @@ services:
       REDIS_URL: redis://redis:6379
       # Default 10s is too short for the first start on a small server
       MEDUSA_DB_MIGRATION_CONNECTION_TIMEOUT: "120000"
+      # More libuv threads so DNS lookups don't queue behind slow disk reads at startup
+      UV_THREADPOOL_SIZE: "16"
       MEDUSA_BACKEND_URL: ${SITE_URL}
       STORE_CORS: ${SITE_URL}
       ADMIN_CORS: ${SITE_URL}

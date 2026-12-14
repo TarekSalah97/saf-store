@@ -22,6 +22,10 @@ const s3 = process.env.S3_BUCKET
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
+    // Small servers with slow disks need more than Medusa's 5s connect timeout during startup
+    databaseDriverOptions: {
+      connectionTimeoutMillis: Number(process.env.DB_CONNECT_TIMEOUT_MS || 60000),
+    } as Record<string, unknown>,
     redisUrl,
     // Secure (HTTPS-only) login cookies once the site runs on https; plain http before the domain exists
     cookieOptions: {
