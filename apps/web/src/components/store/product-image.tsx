@@ -19,7 +19,7 @@ export function ProductImage({
     return (
       <div className={`relative grid w-full place-items-center overflow-hidden bg-ice ${className}`} role="img" aria-label={alt}>
         <div className="stripes-light absolute inset-x-0 top-0 h-2 opacity-70" aria-hidden="true" />
-        <span className="px-4 text-center text-xs tracking-widest text-chocolate/60 uppercase">Photo coming soon</span>
+        <span className="px-3 text-center text-[10px] tracking-widest text-chocolate/60 uppercase sm:text-xs">Photo coming soon</span>
       </div>
     );
   }

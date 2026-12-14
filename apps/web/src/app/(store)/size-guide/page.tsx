@@ -35,29 +35,30 @@ export default function SizeGuidePage() {
       </p>
 
       <div className="mt-8 overflow-x-auto rounded-2xl border-2 border-ice">
-        <table className="w-full min-w-[32rem] text-left text-sm">
+        <table className="w-full text-left text-xs sm:text-sm [&_td]:px-2 [&_td]:py-3 [&_th]:px-2 [&_th]:py-3 sm:[&_td]:px-4 sm:[&_th]:px-4">
           <thead className="bg-ice">
             <tr>
-              <th scope="col" className="px-4 py-3">Size</th>
-              <th scope="col" className="px-4 py-3">EU</th>
-              <th scope="col" className="px-4 py-3">Bust (cm)</th>
-              <th scope="col" className="px-4 py-3">Waist (cm)</th>
-              <th scope="col" className="px-4 py-3">Hips (cm)</th>
+              <th scope="col">Size</th>
+              <th scope="col">EU</th>
+              <th scope="col">Bust</th>
+              <th scope="col">Waist</th>
+              <th scope="col">Hips</th>
             </tr>
           </thead>
           <tbody>
             {SIZES.map((s) => (
               <tr key={s.size} className="border-t border-ice">
-                <th scope="row" className="px-4 py-3 font-bold text-cherry">{s.size}</th>
-                <td className="px-4 py-3">{s.eu}</td>
-                <td className="px-4 py-3">{s.bust}</td>
-                <td className="px-4 py-3">{s.waist}</td>
-                <td className="px-4 py-3">{s.hips}</td>
+                <th scope="row" className="font-bold text-cherry">{s.size}</th>
+                <td>{s.eu}</td>
+                <td>{s.bust}</td>
+                <td>{s.waist}</td>
+                <td>{s.hips}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <p className="mt-2 text-xs text-chocolate/70">All measurements in centimetres.</p>
 
       <h2 className="mt-12 text-2xl font-bold">How to measure</h2>
       <p className="mt-2 text-sm">Use a soft tape measure over light clothing. Keep the tape snug but not tight.</p>

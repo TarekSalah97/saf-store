@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Logo } from "@/components/logo";
 import { cartCount, getCart } from "@/lib/medusa/cart";
 import { formatPrice, FREE_SHIPPING_THRESHOLD } from "@/lib/shop";
+import { MobileMenu } from "./mobile-menu";
 
 const nav = [
   { href: "/shop", label: "Shop all" },
@@ -21,7 +22,7 @@ async function CartCount() {
   }
   if (!count) return null;
   return (
-    <span className="absolute -top-1.5 -right-2 grid h-5 min-w-5 place-items-center rounded-full bg-cherry px-1 text-[11px] leading-none font-bold text-white">
+    <span className="absolute top-0.5 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-cherry px-1 text-[11px] leading-none font-bold text-white">
       {count}
     </span>
   );
@@ -36,42 +37,49 @@ function BagIcon() {
   );
 }
 
+/** Same size as the menu button, so the logo doesn't shift while the menu loads. */
+function MenuButtonPlaceholder() {
+  return <div className="h-11 w-11 md:hidden" aria-hidden="true" />;
+}
+
 export function StoreHeader() {
   return (
-    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur">
-      <div className="bg-chocolate px-4 py-2 text-center text-[11px] tracking-widest text-white uppercase sm:text-xs">
-        Cash on delivery · Free delivery over {formatPrice(FREE_SHIPPING_THRESHOLD)}
+    <>
+      <div className="bg-chocolate px-4 py-2 text-center text-[11px] tracking-wider text-white uppercase sm:text-xs sm:tracking-widest">
+        <span className="sm:hidden">Cash on delivery all over Egypt</span>
+        <span className="hidden sm:inline">
+          Cash on delivery · Free delivery over {formatPrice(FREE_SHIPPING_THRESHOLD)}
+        </span>
       </div>
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <Link href="/" aria-label="SAF home" className="shrink-0">
-          <Logo compact priority className="w-20 sm:w-24" />
-        </Link>
-        <nav aria-label="Main" className="hidden items-center gap-6 text-sm md:flex">
-          {nav.map((item) => (
-            <Link key={item.href} href={item.href} className="hover:text-cherry">
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <Link href="/cart" className="relative p-1 hover:text-cherry" aria-label="Shopping bag">
-          <BagIcon />
-          <Suspense fallback={null}>
-            <CartCount />
+      {/* Only this row is sticky, so it takes little room on phones */}
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur">
+        <div className="relative mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-2 py-1.5 sm:px-6 md:flex md:justify-between md:py-3">
+          <Suspense fallback={<MenuButtonPlaceholder />}>
+            <MobileMenu items={nav} />
           </Suspense>
-        </Link>
-      </div>
-      {/* Mobile: the same links as a scrollable row */}
-      <nav
-        aria-label="Main mobile"
-        className="flex gap-5 overflow-x-auto border-t border-ice px-4 py-2.5 text-sm whitespace-nowrap md:hidden"
-      >
-        {nav.map((item) => (
-          <Link key={item.href} href={item.href} className="hover:text-cherry">
-            {item.label}
+          <Link href="/" aria-label="SAF home" className="shrink-0 justify-self-center">
+            <Logo compact priority className="w-20 sm:w-24" />
           </Link>
-        ))}
-      </nav>
-      <div className="stripes-light h-1.5" aria-hidden="true" />
-    </header>
+          <nav aria-label="Main" className="hidden items-center gap-6 text-sm md:flex">
+            {nav.map((item) => (
+              <Link key={item.href} href={item.href} className="py-2 hover:text-cherry">
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <Link
+            href="/cart"
+            className="relative grid h-11 w-11 place-items-center justify-self-end hover:text-cherry"
+            aria-label="Shopping bag"
+          >
+            <BagIcon />
+            <Suspense fallback={null}>
+              <CartCount />
+            </Suspense>
+          </Link>
+        </div>
+        <div className="stripes-light h-1.5" aria-hidden="true" />
+      </header>
+    </>
   );
 }

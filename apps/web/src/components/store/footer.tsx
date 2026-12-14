@@ -25,9 +25,9 @@ export function StoreFooter() {
     <footer className="mt-auto">
       <div className="stripes-dark h-3" aria-hidden="true" />
       <div className="bg-chocolate text-white">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-[1.5fr_1fr_1fr] sm:px-6">
-          <div>
-            <Logo variant="dark" className="w-40" />
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:grid-cols-[1.5fr_1fr_1fr] sm:gap-10 sm:px-6 sm:py-12">
+          <div className="col-span-2 sm:col-span-1">
+            <Logo variant="dark" className="w-36 sm:w-40" />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/80">
               Soft, considered knitwear for women who move through a full day. Made in Egypt.
             </p>
@@ -35,10 +35,10 @@ export function StoreFooter() {
           {columns.map((col) => (
             <div key={col.title}>
               <h2 className="text-xs tracking-widest text-white/60 uppercase">{col.title}</h2>
-              <ul className="mt-3 space-y-2 text-sm">
+              <ul className="mt-2 text-sm">
                 {col.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="hover:text-ice hover:underline">
+                    <Link href={l.href} className="inline-block py-1.5 hover:text-ice hover:underline">
                       {l.label}
                     </Link>
                   </li>

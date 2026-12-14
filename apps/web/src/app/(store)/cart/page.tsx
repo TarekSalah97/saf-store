@@ -18,7 +18,7 @@ function QtyButton({ line, quantity, label, children }: { line: LineItem; quanti
         type="submit"
         aria-label={label}
         disabled={quantity > 10}
-        className="grid h-8 w-8 place-items-center rounded-full hover:bg-ice disabled:opacity-30"
+        className="grid h-10 w-10 place-items-center rounded-full text-lg hover:bg-ice disabled:opacity-30"
       >
         {children}
       </button>
@@ -29,26 +29,26 @@ function QtyButton({ line, quantity, label, children }: { line: LineItem; quanti
 function Line({ line }: { line: LineItem }) {
   const href = line.product_handle ? `/products/${line.product_handle}` : "/shop";
   return (
-    <li className="flex gap-4 border-b border-ice py-5">
+    <li className="flex gap-3 border-b border-ice py-5 sm:gap-4">
       <Link href={href} className="w-24 shrink-0 overflow-hidden rounded-xl sm:w-28">
         <ProductImage src={line.thumbnail} alt={line.product_title ?? line.title} className="aspect-[4/5]" />
       </Link>
       <div className="flex flex-1 flex-col">
-        <div className="flex justify-between gap-3">
+        <div className="flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-3">
           <div>
             <Link href={href} className="font-bold hover:text-cherry">
               {line.product_title ?? line.title}
             </Link>
             {line.variant_title && <p className="mt-0.5 text-sm text-chocolate/75">{line.variant_title}</p>}
           </div>
-          <p className="text-right whitespace-nowrap">{formatPrice(line.unit_price * line.quantity)}</p>
+          <p className="whitespace-nowrap sm:text-right">{formatPrice(line.unit_price * line.quantity)}</p>
         </div>
         <div className="mt-auto flex items-center justify-between pt-3">
           <div className="flex items-center rounded-full border-[1.5px] border-chocolate">
             <QtyButton line={line} quantity={line.quantity - 1} label="Decrease quantity">
               −
             </QtyButton>
-            <span className="w-8 text-center text-sm" aria-label="Quantity">
+            <span className="w-6 text-center text-sm" aria-label="Quantity">
               {line.quantity}
             </span>
             <QtyButton line={line} quantity={line.quantity + 1} label="Increase quantity">
@@ -58,7 +58,7 @@ function Line({ line }: { line: LineItem }) {
           <form action={updateLine}>
             <input type="hidden" name="lineId" value={line.id} />
             <input type="hidden" name="quantity" value="0" />
-            <button type="submit" className="text-sm underline underline-offset-4 hover:text-cherry">
+            <button type="submit" className="py-2.5 pl-3 text-sm underline underline-offset-4 hover:text-cherry">
               Remove
             </button>
           </form>
@@ -99,7 +99,7 @@ async function CartContents() {
         ))}
       </ul>
 
-      <aside className="h-fit space-y-5 rounded-3xl bg-ice p-6 lg:sticky lg:top-36">
+      <aside className="h-fit space-y-5 rounded-3xl bg-ice p-5 sm:p-6 lg:sticky lg:top-24">
         <div>
           <p className="text-sm">
             {toFree > 0 ? (

@@ -42,11 +42,13 @@ Each work session picks up from here. Update it at the end of every session.
   - Product page: colour swatches (brand colours by name, or option-value metadata `hex`), sizes greyed out per colour when
     out of stock, variant thumbnail per colour, optional per-product `size_chart` metadata shown under "Fit & fabric".
   - Placeholder image (ice + stripes, "Photo coming soon") until products have photos.
+  - Mobile pass (360px → desktop): menu button + panel on phones, compact sticky header, no sideways scrolling,
+    tap targets ≥ 40px, 2-column product grid, size table fits without scrolling, product photo capped so name/price show.
   - Verified locally against Medusa with demo products: browse, add to bag, header count, quantity, remove, totals,
     free-delivery progress. Build passes with the backend offline.
 - [ ] **Owner to confirm:** size-guide measurements in `src/app/(store)/size-guide/page.tsx` are placeholders.
 - [ ] About, contact, policies (delivery, returns/exchanges, privacy, terms — need owner's real policies), blog
-- [ ] Nice-to-have: mobile menu drawer, product JSON-LD, "related products", search
+- [ ] Nice-to-have: product JSON-LD, "related products", search
 - Known: a missing product/category shows the not-found page but with HTTP 200 (streamed); revisit in Phase 4 SEO.
 
 ## Phase 3 — Checkout

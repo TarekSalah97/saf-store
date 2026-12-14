@@ -40,7 +40,7 @@ async function ProductView({ params }: Pick<PageProps<"/products/[handle]">, "pa
 
   return (
     <>
-      <nav aria-label="Breadcrumb" className="mb-6 text-sm text-chocolate/70">
+      <nav aria-label="Breadcrumb" className="mb-3 text-sm text-chocolate/70 sm:mb-6 [&_a]:inline-block [&_a]:py-2">
         <Link href="/shop" className="hover:text-cherry">
           Shop
         </Link>
@@ -56,7 +56,7 @@ async function ProductView({ params }: Pick<PageProps<"/products/[handle]">, "pa
 
       <ProductPurchase product={product} />
 
-      <div className="mt-10 md:ml-auto md:w-1/2 md:pl-6">
+      <div className="mt-8 md:mt-10 md:ml-auto md:w-1/2 md:pl-6">
         {product.description && (
           <Details title="Description" open>
             <p className="whitespace-pre-line">{product.description}</p>
@@ -100,7 +100,7 @@ function ProductSkeleton() {
 
 export default function ProductPage({ params }: PageProps<"/products/[handle]">) {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-12">
       <Suspense fallback={<ProductSkeleton />}>
         <ProductView params={params} />
       </Suspense>

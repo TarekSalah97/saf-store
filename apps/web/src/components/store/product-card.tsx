@@ -23,9 +23,9 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           </span>
         )}
       </div>
-      <div className="mt-3 flex items-start justify-between gap-3">
+      <div className="mt-2.5 flex flex-col gap-1.5 sm:mt-3 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
         <div>
-          <h3 className="font-bold group-hover:text-cherry">{product.title}</h3>
+          <h3 className="text-sm leading-snug font-bold group-hover:text-cherry sm:text-base">{product.title}</h3>
           {price && (
             <p className="mt-0.5 text-sm">
               {price.varies && "From "}
@@ -34,7 +34,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           )}
         </div>
         {colours.length > 1 && (
-          <ul className="mt-1 flex shrink-0 gap-1" aria-label={`${colours.length} colours`}>
+          <ul className="flex shrink-0 gap-1 sm:mt-1" aria-label={`${colours.length} colours`}>
             {colours.map((c) => (
               <li
                 key={c.id}
@@ -52,7 +52,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
 
 export function ProductGrid({ products }: { products: Product[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-3">
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-3">
       {products.map((p, i) => (
         <li key={p.id}>
           <ProductCard product={p} priority={i < 2} />

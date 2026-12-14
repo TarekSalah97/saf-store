@@ -90,11 +90,11 @@ export function ProductPurchase({ product }: { product: Product }) {
   }
 
   return (
-    <div className="grid gap-8 md:grid-cols-2 md:gap-12">
-      <div>
-        <ProductImage src={mainImage} alt={product.title} priority className="aspect-[4/5] rounded-3xl" />
+    <div className="grid gap-6 md:grid-cols-2 md:gap-12">
+      <div className="-mx-4 sm:mx-0">
+        <ProductImage src={mainImage} alt={product.title} priority className="aspect-[4/5] max-h-[60svh] sm:max-h-none sm:rounded-3xl" />
         {images.length > 1 && (
-          <ul className="mt-3 grid grid-cols-5 gap-2">
+          <ul className="mt-3 grid grid-cols-5 gap-2 px-4 sm:px-0">
             {images.map((src, i) => (
               <li key={src}>
                 <button
@@ -118,7 +118,7 @@ export function ProductPurchase({ product }: { product: Product }) {
         {product.collection && (
           <p className="mb-2 text-xs tracking-widest text-cherry uppercase">{product.collection.title}</p>
         )}
-        <h1 className="text-3xl leading-tight font-bold sm:text-4xl">{product.title}</h1>
+        <h1 className="text-2xl leading-tight font-bold sm:text-4xl">{product.title}</h1>
         {product.subtitle && <p className="mt-1 text-chocolate/80">{product.subtitle}</p>}
         <p className="mt-4 text-xl" aria-live="polite">
           {!variant && range?.varies && "From "}
@@ -130,7 +130,7 @@ export function ProductPurchase({ product }: { product: Product }) {
           )}
         </p>
 
-        <form action={action} className="mt-8 space-y-6">
+        <form action={action} className="mt-6 space-y-6 sm:mt-8">
           {colourOpt && (
             <fieldset>
               <legend className="mb-2 text-sm">
@@ -148,7 +148,7 @@ export function ProductPurchase({ product }: { product: Product }) {
                       aria-pressed={isSel}
                       aria-label={`${val.value}${ok ? "" : " (sold out)"}`}
                       title={val.value}
-                      className={`relative h-10 w-10 rounded-full border border-chocolate/30 ring-offset-2 transition ${
+                      className={`relative h-11 w-11 rounded-full border border-chocolate/30 ring-offset-2 transition ${
                         isSel ? "ring-2 ring-cherry" : "hover:ring-2 hover:ring-chocolate/30"
                       } ${ok ? "" : "opacity-40"}`}
                       style={{ background: swatchFor(val.value, val.metadata) }}
@@ -166,7 +166,7 @@ export function ProductPurchase({ product }: { product: Product }) {
                   {opt.title}: <span className="font-bold">{selected[opt.id] || "choose one"}</span>
                 </legend>
                 {opt === sizeOpt && (
-                  <Link href="/size-guide" className="text-sm underline underline-offset-4 hover:text-cherry">
+                  <Link href="/size-guide" className="py-1 text-sm underline underline-offset-4 hover:text-cherry">
                     Size guide
                   </Link>
                 )}
@@ -182,7 +182,7 @@ export function ProductPurchase({ product }: { product: Product }) {
                       onClick={() => choose(opt.id, val.value)}
                       aria-pressed={isSel}
                       disabled={!ok}
-                      className={`min-w-12 rounded-full border-[1.5px] px-4 py-2 text-sm transition ${
+                      className={`h-11 min-w-12 rounded-full border-[1.5px] px-4 text-sm transition ${
                         isSel
                           ? "border-cherry bg-cherry text-white"
                           : "border-chocolate hover:border-cherry hover:text-cherry"
