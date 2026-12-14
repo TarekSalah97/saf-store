@@ -3,7 +3,7 @@ FROM node:22-alpine AS build
 WORKDIR /app
 ENV MEDUSA_DISABLE_TELEMETRY=true
 COPY apps/backend/package.json apps/backend/package-lock.json apps/backend/.npmrc ./
-RUN npm ci --no-audit --no-fund
+RUN npm install --no-audit --no-fund
 COPY apps/backend ./
 RUN npx medusa build
 # Production dependencies for the compiled server
