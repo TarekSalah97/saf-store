@@ -16,8 +16,8 @@ services:
       NEXT_PUBLIC_SITE_URL: ${SITE_URL}
       MEDUSA_BACKEND_URL: http://backend:9000
       NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ${MEDUSA_PUBLISHABLE_KEY:-}
-      # Launch switch: "true" replaces the coming-soon home page with the shop
-      STORE_OPEN: ${STORE_OPEN:-false}
+      # Shop home page at /. Set STORE_OPEN=false in .env to bring back the coming-soon + waitlist page.
+      STORE_OPEN: ${STORE_OPEN:-true}
     depends_on:
       db:
         condition: service_healthy
