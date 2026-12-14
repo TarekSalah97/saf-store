@@ -41,6 +41,8 @@ services:
     environment:
       DATABASE_URL: postgres://saf:${POSTGRES_PASSWORD}@db:5432/medusa
       REDIS_URL: redis://redis:6379
+      # Default 10s is too short for the first start on a small server
+      MEDUSA_DB_MIGRATION_CONNECTION_TIMEOUT: "120000"
       MEDUSA_BACKEND_URL: ${SITE_URL}
       STORE_CORS: ${SITE_URL}
       ADMIN_CORS: ${SITE_URL}
