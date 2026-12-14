@@ -7,7 +7,7 @@ Each work session picks up from here. Update it at the end of every session.
 - Stack: Next.js storefront + Medusa backend/admin + Postgres
 - Payments: Cash on Delivery + Paymob (cards, wallets). Shipping: local courier (TBD), rates per governorate
 - **Cost policy: always the free or cheapest plan.** Hosting: one Oracle Cloud Always Free VM (Docker Compose: web + Postgres + Caddy, Medusa later); Cloudflare free; R2 for images; Resend free for email. Vercel is not used because its free plan forbids commercial use.
-- Domain: **safknit.com** (Cloudflare Registrar, bought 2026-12-14). Setup: DNS A records `@` and `www` → 130.61.147.186 (Cloudflare: DNS only / grey cloud at first), then on the server `bash ~/saf-store/deploy/set-domain.sh example.com` (sets DOMAIN/SITE_URL, rebuilds, Caddy gets HTTPS). Until it exists the site runs on http; the dashboard login cookie is non-secure on http and switches to secure automatically when MEDUSA_BACKEND_URL is https.
+- Domain: **safknit.com** (Cloudflare Registrar, bought 2026-12-14), **live with HTTPS since 2026-12-15** for safknit.com + www; dashboard https://safknit.com/app. Cloudflare records are DNS only (grey); to proxy later set SSL/TLS to Full (strict) first. How it was set up: DNS A records `@` and `www` → 130.61.147.186 (Cloudflare: DNS only / grey cloud at first), then on the server `bash ~/saf-store/deploy/set-domain.sh safknit.com` (sets DOMAIN/SITE_URL, rebuilds, Caddy gets HTTPS). The dashboard login cookie is secure automatically because MEDUSA_BACKEND_URL is https. Log in at the non-www address (CORS allows only https://safknit.com).
 - Oracle: account `safstore`, region Frankfurt, upgraded to Pay As You Go (still free), budget alert `safe-spend-limit` emails at any spend. Network `saf-vcn` with ports 80/443 open. Server `saf-server` created 2026-12-14 (A1.Flex 2 OCPU / 12 GB, Ubuntu 24.04, AD-2), public IP 130.61.147.186, user `ubuntu`.
 - Prices are VAT-inclusive with 14% Egyptian VAT configured. **Confirm with the owner whether SAF is VAT-registered**; if not, set the Egypt tax rate to 0 in the dashboard.
 - Shipping fees in the seed are placeholders (60/75/85/100/130 EGP by zone, free from 2,000 EGP). Owner to confirm real courier rates.
@@ -30,7 +30,7 @@ Each work session picks up from here. Update it at the end of every session.
 - [x] Docker image, compose (backend + Redis + separate `medusa` DB), Caddy path routing, CI build, backups of all DBs
 - [x] server-setup.sh seeds the store and creates the dashboard login
 - [ ] Owner: add real products (6 hero pieces × 3 colourways × sizes), photos, prices, stock
-- [ ] Optional: Cloudflare R2 for product images (env vars ready)
+- [x] 2026-12-15: product images on Cloudflare R2 — bucket `saf-media`, public at https://media.safknit.com (keys only in the server's deploy/.env). Uploads verified going to R2, not the server disk.
 
 ## Phase 2 — Storefront (in progress)
 - [x] 2026-12-14: store opened — `STORE_OPEN` now defaults to `true` (shop home replaces the coming-soon/waitlist page)
@@ -51,6 +51,12 @@ Each work session picks up from here. Update it at the end of every session.
 - [ ] About, contact, policies (delivery, returns/exchanges, privacy, terms — need owner's real policies), blog
 - [ ] Nice-to-have: product JSON-LD, "related products", search
 - Known: a missing product/category shows the not-found page but with HTTP 200 (streamed); revisit in Phase 4 SEO.
+
+## Next up (suggested order)
+1. Phase 3: Cash on Delivery checkout — the store is open but customers can't order yet
+2. Nightly backups copied to R2 (today they stay on the server only; photos are already safe in R2)
+3. Owner content: real products + photos, VAT answer, courier rates, size measurements, policy texts
+4. Rest of Phase 2 (About, Contact, Policies, Blog), then Paymob
 
 ## Phase 3 — Checkout
 - [ ] Cart page has a disabled "Checkout — coming soon" button to replace

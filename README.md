@@ -58,7 +58,14 @@ to Medusa, and everything else to the storefront. **Storefront pages must not us
   add its `.pub` as a read-only **deploy key** on GitHub, clone the repo to `~/saf-store`, then run
   `ADMIN_EMAIL=you@example.com bash ~/saf-store/deploy/server-setup.sh`. It installs Docker, opens ports, generates
   secrets, deploys, seeds the store, schedules auto-deploy + backups, and prints a dashboard invite link.
-- **Backups:** `deploy/backup.sh` via a nightly cron job.
+- **Domain + HTTPS:** DNS A records `@` and `www` → server IP (Cloudflare: DNS only), then on the server
+  `bash ~/saf-store/deploy/set-domain.sh safknit.com`. Caddy gets and renews the certificates itself.
+- **Product images (Cloudflare R2):** create bucket `saf-media`; Settings → Custom Domains → `media.safknit.com`;
+  R2 → Manage API tokens → *Object Read & Write* for that bucket. Put `S3_BUCKET`, `S3_ENDPOINT`
+  (`https://<account-id>.r2.cloudflarestorage.com`), `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` and
+  `S3_FILE_URL=https://media.safknit.com` in `deploy/.env` (never in git), then
+  `docker compose up -d --force-recreate backend`. New uploads go to R2; files uploaded before stay on the server.
+- **Backups:** `deploy/backup.sh` via a nightly cron job (database only, kept on the server; copying to R2 is planned).
 - **Fallback:** any Ubuntu VPS with ≥4 GB RAM; the same scripts work unchanged. (Hetzner raised prices in 2026; check current pricing.)
 
 | Need | Choice | Cost |
