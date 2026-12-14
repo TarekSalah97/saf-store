@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: "SAF — Everyday just got elevated", template: "%s · SAF" },
   description:
-    "SAF makes soft, considered knitwear for Egyptian women who move through a full day. First drop March 2027 — join the waitlist.",
+    "Soft, considered knitwear for Egyptian women who move through a full day. Cash on delivery across Egypt, free delivery over EGP 2,000.",
   openGraph: { type: "website", siteName: "SAF", locale: "en_EG" },
 };
 
