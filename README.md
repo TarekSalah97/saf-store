@@ -27,14 +27,28 @@ pnpm --filter web db:generate   # after editing src/lib/db/schema.ts
 pnpm --filter web db:migrate    # apply migrations to DATABASE_URL
 ```
 
-## Deployment
+## Deployment (free-tier first)
 
-- **Storefront → Vercel**, via its GitHub integration: every push to `main` deploys to
-  production and every other branch or PR gets a preview URL.
-  Project settings: *Root Directory* `apps/web`, framework Next.js.
-- **Database → Neon Postgres**, added from Vercel's Storage tab, which sets `DATABASE_URL` automatically.
-- **Migrations** run in GitHub Actions after CI passes. Add `DATABASE_URL` as a secret on the
-  `production` (and optionally `staging`) environment in GitHub → Settings → Environments.
+Everything runs on **one free server** (Oracle Cloud Always Free, Arm VM, 2 cores / 12 GB RAM) using
+Docker Compose: the Next.js app, Postgres, and Caddy (free automatic HTTPS). Medusa is added to the same stack in Phase 1.
+
+- **Automatic deploy:** on every push to `main`, GitHub Actions runs lint, typecheck, build and a Docker image build,
+  then connects to the server over SSH and runs `deploy/deploy.sh` (pull → build → migrate → restart).
+  Repository secrets needed: `SSH_HOST`, `SSH_USER`, `SSH_KEY`.
+- **Server setup (one time):** install Docker, `git clone` this repo to `~/saf-store`,
+  `cp deploy/.env.example deploy/.env` and fill it in, then run `./deploy/deploy.sh`.
+- **Backups:** `deploy/backup.sh` via a nightly cron job.
+- **Fallback** if Oracle has no capacity: Hetzner CX22 (about €4/month). The same scripts work unchanged.
+
+| Need | Choice | Cost |
+| --- | --- | --- |
+| Server (web, backend, DB) | Oracle Cloud Always Free | $0 |
+| DNS, CDN, SSL | Cloudflare free + Caddy | $0 |
+| Product images | Cloudflare R2 (10 GB free) | $0 |
+| Transactional email | Resend free (100/day, 3,000/month) | $0 |
+| CI/CD | GitHub Actions (free minutes) | $0 |
+| Payments | Cash on Delivery + Paymob (per-transaction fee only) | no monthly fee |
+| Domain | registered at cost via Cloudflare | ~$10/year |
 
 ## Brand
 

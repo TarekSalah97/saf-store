@@ -6,14 +6,15 @@ Each work session picks up from here. Update it at the end of every session.
 - English only at launch (Arabic/RTL later)
 - Stack: Next.js storefront + Medusa backend/admin + Postgres
 - Payments: Cash on Delivery + Paymob (cards, wallets). Shipping: local courier (TBD), rates per governorate
-- Hosting: Vercel (web) + Neon (DB); backend host TBD (Railway or VPS)
+- **Cost policy: always the free or cheapest plan.** Hosting: one Oracle Cloud Always Free VM (Docker Compose: web + Postgres + Caddy, Medusa later); Cloudflare free; R2 for images; Resend free for email. Vercel is not used because its free plan forbids commercial use.
 - Domain: TBD
 
 ## Phase 0 — Waitlist & pipeline ✅ (code done)
 - [x] pnpm monorepo, Next.js 16 app, brand tokens
 - [x] Coming-soon page with waitlist (name, mobile, email) → Postgres
-- [x] CI: lint, typecheck, build; migrations job
-- [ ] Connect Vercel + Neon, go live (owner action)
+- [x] CI: lint, typecheck, build, Docker build; SSH auto-deploy
+- [x] Docker Compose stack, deploy + backup scripts
+- [ ] Create the Oracle VM, add SSH secrets, first deploy (owner action)
 - [ ] Replace placeholder logo with official SVG (waiting on asset)
 
 ## Phase 1 — Commerce backend + admin dashboard

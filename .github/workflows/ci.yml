@@ -1,9 +1,9 @@
-name: CI
+name: CI / Deploy
 
 on:
   pull_request:
   push:
-    branches: [main, staging]
+    branches: [main]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -25,25 +25,33 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm build
 
-  migrate:
-    # Applies database migrations after a successful check on main/staging.
-    # Skipped automatically until the DATABASE_URL secret exists.
-    name: Database migrations
-    needs: check
-    if: github.event_name == 'push'
+  docker:
+    name: Docker image builds
     runs-on: ubuntu-latest
-    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
-    env:
-      DATABASE_URL: ${{ secrets.DATABASE_URL }}
     steps:
       - uses: actions/checkout@v4
-        if: env.DATABASE_URL != ''
-      - uses: pnpm/action-setup@v4
-        if: env.DATABASE_URL != ''
-      - uses: actions/setup-node@v4
-        if: env.DATABASE_URL != ''
+      - run: docker build -f apps/web/Dockerfile --target runner -t saf-web .
+
+  deploy:
+    # Deploys main to the server over SSH once CI passes.
+    # Skipped until the SSH_HOST, SSH_USER and SSH_KEY repository secrets exist.
+    name: Deploy to server
+    needs: [check, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+    steps:
+      - name: Deploy over SSH
+        if: env.SSH_HOST != ''
+        uses: appleboy/ssh-action@v1
         with:
-          node-version: 22
-          cache: pnpm
-      - if: env.DATABASE_URL != ''
-        run: pnpm install --frozen-lockfile && pnpm --filter web db:migrate
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          command_timeout: 30m
+          script: cd ~/saf-store && ./deploy/deploy.sh
+      - name: Not configured yet
+        if: env.SSH_HOST == ''
+        run: echo "SSH secrets not set — skipping deploy."

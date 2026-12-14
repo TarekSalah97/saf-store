@@ -1,0 +1,62 @@
+# Production stack for one small server (Oracle Cloud Always Free, or any VPS).
+# Usage (on the server, from the repo root):  ./deploy/deploy.sh
+name: saf
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      target: runner
+      args:
+        NEXT_PUBLIC_SITE_URL: ${SITE_URL}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://saf:${POSTGRES_PASSWORD}@db:5432/saf
+      NEXT_PUBLIC_SITE_URL: ${SITE_URL}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  migrate:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      target: migrator
+    environment:
+      DATABASE_URL: postgres://saf:${POSTGRES_PASSWORD}@db:5432/saf
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles: [tools]
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: saf
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: saf
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U saf -d saf"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Free automatic HTTPS (Let's Encrypt)
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [web]
+
+volumes:
+  pgdata:
+  caddy_data:
