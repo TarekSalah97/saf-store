@@ -43,6 +43,10 @@ EOF
   chmod 600 deploy/.env
 fi
 
+# Hold the deploy lock so the cron job can't start a parallel deploy during setup
+exec 9>/tmp/saf-deploy.lock
+flock 9
+
 echo "==> Scheduling auto-deploy (every 2 min) and nightly backups"
 chmod +x deploy/*.sh
 ( crontab -l 2>/dev/null | grep -v -e auto-deploy.sh -e backup.sh
@@ -52,6 +56,7 @@ chmod +x deploy/*.sh
 echo "==> First deploy (10–15 minutes on first build)"
 sg docker -c "$APP_DIR/deploy/deploy.sh"
 git rev-parse HEAD > "$HOME/.saf-deployed"
+flock -u 9
 
 echo "==> Waiting for the store backend"
 for _ in $(seq 1 60); do curl -fsS http://localhost/health >/dev/null 2>&1 && break; sleep 5; done

@@ -8,7 +8,7 @@ Women's knitwear brand, selling in Egypt. Launch: March 2027.
 apps/web        Next.js storefront (currently: coming-soon + waitlist) — pnpm workspace
 apps/backend    Medusa 2 commerce backend + admin dashboard — own npm install (React 19)
 deploy/         Docker Compose stack, Caddy routing, server setup / deploy / backup scripts
-.github/        CI: lint, typecheck, builds, Docker images, SSH deploy
+.github/        CI: lint, typecheck, builds, Docker images, release to `production`
 ```
 
 ## Local development
