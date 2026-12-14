@@ -32,12 +32,29 @@ Each work session picks up from here. Update it at the end of every session.
 - [ ] Owner: add real products (6 hero pieces × 3 colourways × sizes), photos, prices, stock
 - [ ] Optional: Cloudflare R2 for product images (env vars ready)
 
-## Phase 2 — Storefront
-- [ ] Home, shop/collection, product page, size guide, cart
-- [ ] About, contact, policies, blog
+## Phase 2 — Storefront (in progress)
+- [x] 2026-12-14: Home, shop/category/collection, product page, size guide, cart (branch `phase-2-storefront`)
+  - Launch switch `STORE_OPEN` (deploy/.env, read at request time): `false` keeps the coming-soon + waitlist at `/`;
+    shop pages are a hidden preview (reachable by URL, `noindex`). `true` shows the shop home. Apply with `docker compose up -d web`.
+  - Routes: `/shop`, `/shop/[category]`, `/collections/[handle]`, `/products/[handle]`, `/size-guide`, `/cart`.
+  - Next.js talks to Medusa server-side only (`src/lib/medusa/`). Catalogue cached in memory ~minutes, read at request time
+    (backend isn't reachable during the Docker build). Cart id in an httpOnly cookie; add/update/remove via server actions.
+  - Product page: colour swatches (brand colours by name, or option-value metadata `hex`), sizes greyed out per colour when
+    out of stock, variant thumbnail per colour, optional per-product `size_chart` metadata shown under "Fit & fabric".
+  - Placeholder image (ice + stripes, "Photo coming soon") until products have photos.
+  - Mobile pass (360px → desktop): menu button + panel on phones, compact sticky header, no sideways scrolling,
+    tap targets ≥ 40px, 2-column product grid, size table fits without scrolling, product photo capped so name/price show.
+  - Verified locally against Medusa with demo products: browse, add to bag, header count, quantity, remove, totals,
+    free-delivery progress. Build passes with the backend offline.
+- [ ] **Owner to confirm:** size-guide measurements in `src/app/(store)/size-guide/page.tsx` are placeholders.
+- [ ] About, contact, policies (delivery, returns/exchanges, privacy, terms — need owner's real policies), blog
+- [ ] Nice-to-have: product JSON-LD, "related products", search
+- Known: a missing product/category shows the not-found page but with HTTP 200 (streamed); revisit in Phase 4 SEO.
 
 ## Phase 3 — Checkout
+- [ ] Cart page has a disabled "Checkout — coming soon" button to replace
 - [ ] Cash on Delivery, Paymob, shipping rates, order emails (Resend), WhatsApp
 
 ## Phase 4 — Launch
 - [ ] SEO, analytics, Meta Pixel, performance, QA, domain
+- [ ] At launch: set `STORE_OPEN=true` and remove the `noindex` in `apps/web/src/app/(store)/layout.tsx`
