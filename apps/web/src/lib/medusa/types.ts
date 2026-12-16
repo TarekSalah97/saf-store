@@ -72,14 +72,41 @@ export type LineItem = {
   product_handle: string | null;
   variant_id: string | null;
   variant_title: string | null;
+  variant_sku?: string | null;
 };
 
 export type Cart = {
   id: string;
+  completed_at?: string | null;
   currency_code: string;
   items: LineItem[];
   item_total: number;
   total: number;
   tax_total: number;
   shipping_total: number;
+};
+
+export type ShippingOption = {
+  id: string;
+  name: string;
+  amount: number;
+  type?: { label: string; description: string } | null;
+};
+
+export type Order = {
+  id: string;
+  display_id: number;
+  email: string | null;
+  items: LineItem[];
+  item_total: number;
+  shipping_total: number;
+  total: number;
+  shipping_address: {
+    first_name: string | null;
+    last_name: string | null;
+    phone: string | null;
+    address_1: string | null;
+    address_2: string | null;
+    city: string | null;
+  } | null;
 };

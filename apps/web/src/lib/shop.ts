@@ -63,6 +63,16 @@ export function inStock(v: Variant) {
   return (v.inventory_quantity ?? 0) > 0;
 }
 
+/** At or below this many left, the product page says so. Only for variants with real stock tracking. */
+const LOW_STOCK = 3;
+
+/** Units left when stock is low, otherwise null. */
+export function lowStock(v: Variant) {
+  if (!v.manage_inventory || v.allow_backorder) return null;
+  const left = v.inventory_quantity ?? 0;
+  return left > 0 && left <= LOW_STOCK ? left : null;
+}
+
 /** Lowest current price and whether variants differ in price ("From EGP …"). */
 export function priceRange(product: Product) {
   const prices = product.variants.map(variantPrice).filter((p): p is number => p != null);

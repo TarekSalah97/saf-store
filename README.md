@@ -65,7 +65,15 @@ to Medusa, and everything else to the storefront. **Storefront pages must not us
   (`https://<account-id>.r2.cloudflarestorage.com`), `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` and
   `S3_FILE_URL=https://media.safknit.com` in `deploy/.env` (never in git), then
   `docker compose up -d --force-recreate backend`. New uploads go to R2; files uploaded before stay on the server.
-- **Backups:** `deploy/backup.sh` via a nightly cron job (database only, kept on the server; copying to R2 is planned).
+- **Launch switch:** `STORE_OPEN` in `deploy/.env`. `false` (default) shows the waitlist, hides shop pages from Google and
+  accepts no orders; `true` opens the shop. Sample products can never be ordered unless `CHECKOUT_TEST=true`
+  (for test orders before launch; turn it off afterwards). Apply with `docker compose up -d web`.
+- **Order emails (Resend):** verify `safknit.com` in Resend (it lists the DNS records to add in Cloudflare), then set
+  `RESEND_API_KEY`, `ORDER_EMAIL_FROM` and `ORDER_NOTIFY_EMAIL` in `deploy/.env` and run `docker compose up -d backend`.
+- **Backups:** `deploy/backup.sh` via a nightly cron job (databases only, 14 days on the server). To also copy them to R2,
+  create a second bucket `saf-backups` **without public access or a custom domain**, make an *Object Read & Write* token for
+  that bucket only, and set `BACKUP_S3_BUCKET`, `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY` in `deploy/.env`.
+  Add a lifecycle rule on the bucket to delete files after e.g. 60 days. Never use `saf-media`: it is public.
 - **Fallback:** any Ubuntu VPS with ≥4 GB RAM; the same scripts work unchanged. (Hetzner raised prices in 2026; check current pricing.)
 
 | Need | Choice | Cost |

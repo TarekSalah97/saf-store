@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductPurchase } from "@/components/store/product-purchase";
+import { RelatedProducts } from "@/components/store/related";
 import { getProduct } from "@/lib/medusa/catalog";
-import { DELIVERY_FROM, formatPrice, FREE_SHIPPING_THRESHOLD, productImage } from "@/lib/shop";
+import type { Product } from "@/lib/medusa/types";
+import { DELIVERY_FROM, formatPrice, FREE_SHIPPING_THRESHOLD, isSoldOut, priceRange, productImage } from "@/lib/shop";
 
 export async function generateMetadata({ params }: PageProps<"/products/[handle]">): Promise<Metadata> {
   const product = await getProduct((await params).handle);
@@ -31,15 +33,53 @@ function Details({ title, children, open = false }: { title: string; children: R
   );
 }
 
+/** Product data for Google (price and availability in search results). Not for sample products. */
+function ProductJsonLd({ product }: { product: Product }) {
+  const price = priceRange(product);
+  if (!price || product.metadata?.demo) return null;
+  const site = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.title,
+    description: product.description ?? undefined,
+    image: product.images.map((i) => i.url),
+    brand: { "@type": "Brand", name: "SAF" },
+    offers: {
+      "@type": "Offer",
+      url: `${site}/products/${product.handle}`,
+      priceCurrency: "EGP",
+      price: price.min,
+      availability: `https://schema.org/${isSoldOut(product) ? "OutOfStock" : "InStock"}`,
+    },
+  };
+  return (
+    <script
+      type="application/ld+json"
+      // "<" is escaped so product text can't close the script tag
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
+    />
+  );
+}
+
+/** Optional text set in the dashboard as product metadata. */
+const meta = (product: Product, key: string) => {
+  const value = product.metadata?.[key];
+  return typeof value === "string" && value.trim() ? value : null;
+};
+
 async function ProductView({ params }: Pick<PageProps<"/products/[handle]">, "params">) {
   const product = await getProduct((await params).handle);
   if (!product) notFound();
   const category = product.categories?.[0];
-  // Optional per-product size notes, set in the dashboard as metadata `size_chart`.
-  const sizeNotes = typeof product.metadata?.size_chart === "string" ? product.metadata.size_chart : null;
+  // Optional dashboard metadata: `size_chart` (measurements), `model` ("Model is 170 cm, wears S"), `care`.
+  const sizeNotes = meta(product, "size_chart");
+  const model = meta(product, "model");
+  const care = meta(product, "care");
 
   return (
     <>
+      <ProductJsonLd product={product} />
       <nav aria-label="Breadcrumb" className="mb-3 text-sm text-chocolate/70 sm:mb-6 [&_a]:inline-block [&_a]:py-2">
         <Link href="/shop" className="hover:text-cherry">
           Shop
@@ -62,10 +102,12 @@ async function ProductView({ params }: Pick<PageProps<"/products/[handle]">, "pa
             <p className="whitespace-pre-line">{product.description}</p>
           </Details>
         )}
-        {(product.material || sizeNotes) && (
+        {(product.material || sizeNotes || model || care) && (
           <Details title="Fit & fabric">
             {product.material && <p>Fabric: {product.material}</p>}
+            {model && <p className="mt-2">{model}</p>}
             {sizeNotes && <p className="mt-2 whitespace-pre-line">{sizeNotes}</p>}
+            {care && <p className="mt-2 whitespace-pre-line">Care: {care}</p>}
             <p className="mt-2">
               <Link href="/size-guide" className="underline underline-offset-4 hover:text-cherry">
                 Full size guide
@@ -79,8 +121,17 @@ async function ProductView({ params }: Pick<PageProps<"/products/[handle]">, "pa
             <li>Delivery to all 27 governorates from {formatPrice(DELIVERY_FROM)}, depending on your governorate.</li>
             <li>Free delivery on orders over {formatPrice(FREE_SHIPPING_THRESHOLD)}.</li>
           </ul>
+          <p className="mt-2">
+            <Link href="/delivery" className="underline underline-offset-4 hover:text-cherry">
+              Fees and delivery times by governorate
+            </Link>
+          </p>
         </Details>
       </div>
+
+      <Suspense fallback={null}>
+        <RelatedProducts product={product} />
+      </Suspense>
     </>
   );
 }

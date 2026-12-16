@@ -9,6 +9,7 @@ import {
   inStock,
   isColourOption,
   isSizeOption,
+  lowStock,
   priceRange,
   productImage,
   swatchFor,
@@ -72,6 +73,7 @@ export function ProductPurchase({ product }: { product: Product }) {
   const range = priceRange(product);
   const price = variant ? variantPrice(variant) : range?.min;
   const missing = product.options.filter((o) => !selected[o.id]).map((o) => o.title.toLowerCase());
+  const left = variant ? lowStock(variant) : null;
   const soldOut = variant ? !inStock(variant) : false;
 
   function choose(optionId: string, value: string) {
@@ -198,6 +200,12 @@ export function ProductPurchase({ product }: { product: Product }) {
 
           <input type="hidden" name="variantId" value={variant?.id ?? ""} />
           <input type="hidden" name="quantity" value="1" />
+
+          {left && (
+            <p className="text-sm font-bold text-cherry">
+              Only {left} left in this size and colour.
+            </p>
+          )}
 
           <button
             type="submit"

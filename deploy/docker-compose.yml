@@ -16,8 +16,10 @@ services:
       NEXT_PUBLIC_SITE_URL: ${SITE_URL}
       MEDUSA_BACKEND_URL: http://backend:9000
       NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ${MEDUSA_PUBLISHABLE_KEY:-}
-      # Shop home page at /. Set STORE_OPEN=false in .env to bring back the coming-soon + waitlist page.
-      STORE_OPEN: ${STORE_OPEN:-true}
+      # false = coming-soon + waitlist at / and no orders. Set STORE_OPEN=true in .env to launch.
+      STORE_OPEN: ${STORE_OPEN:-false}
+      # true = checkout works before launch, sample products included (for test orders only)
+      CHECKOUT_TEST: ${CHECKOUT_TEST:-false}
     depends_on:
       db:
         condition: service_healthy
@@ -58,6 +60,10 @@ services:
       S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
       S3_FILE_URL: ${S3_FILE_URL:-}
+      # Order emails (Resend). Empty = no emails.
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      ORDER_EMAIL_FROM: ${ORDER_EMAIL_FROM:-}
+      ORDER_NOTIFY_EMAIL: ${ORDER_NOTIFY_EMAIL:-}
     volumes:
       - uploads:/app/static
     depends_on:

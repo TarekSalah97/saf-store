@@ -33,7 +33,8 @@ Each work session picks up from here. Update it at the end of every session.
 - [x] 2026-12-15: product images on Cloudflare R2 — bucket `saf-media`, public at https://media.safknit.com (keys only in the server's deploy/.env). Uploads verified going to R2, not the server disk.
 
 ## Phase 2 — Storefront (in progress)
-- [x] 2026-12-14: store opened — `STORE_OPEN` now defaults to `true` (shop home replaces the coming-soon/waitlist page)
+- [x] 2026-12-14: store opened (reversed 2026-12-16)
+- [x] 2026-12-16: **store closed again until launch** — `STORE_OPEN` defaults to `false`: the live shop showed only sample products and couldn't take orders. The waitlist is back at `/`. Shop pages still open by URL, with a `noindex` header (`src/proxy.ts`).
 - [x] 2026-12-14: Home, shop/category/collection, product page, size guide, cart (branch `phase-2-storefront`)
   - Launch switch `STORE_OPEN` (deploy/.env, read at request time): `false` keeps the coming-soon + waitlist at `/`;
     shop pages are a hidden preview (reachable by URL, `noindex`). `true` shows the shop home. Apply with `docker compose up -d web`.
@@ -48,8 +49,14 @@ Each work session picks up from here. Update it at the end of every session.
   - Verified locally against Medusa with demo products: browse, add to bag, header count, quantity, remove, totals,
     free-delivery progress. Build passes with the backend offline.
 - [ ] **Owner to confirm:** size-guide measurements in `src/app/(store)/size-guide/page.tsx` are placeholders.
-- [ ] About, contact, policies (delivery, returns/exchanges, privacy, terms — need owner's real policies), blog
-- [ ] Nice-to-have: product JSON-LD, "related products", search
+- [x] 2026-12-16: delivery page (`/delivery`, zones in `src/lib/egypt.ts` — keep in sync with the dashboard and seed)
+- [x] 2026-12-16: returns, privacy, terms written as **drafts** (banner, not linked, noindex). Owner approves → set
+      `POLICIES_CONFIRMED = true` in `src/lib/site.ts`; the footer and checkout then link to them.
+- [x] 2026-12-16: contact page + social links, hidden until filled in `CONTACT` in `src/lib/site.ts`
+- [x] 2026-12-16, after comparing with tajsisters.com: "Wear it with" suggestions, "Only N left" (3 or fewer, real stock),
+      email sign-up in the footer and bag, model/care notes (product metadata `model`, `care`), product JSON-LD, sitemap, robots.
+      Not copied on purpose: entry popup, "people are viewing this" counter.
+- [ ] Later: customer reviews (after real orders), instalments (with Paymob), search/sort (when the catalogue grows), About, blog
 - Known: a missing product/category shows the not-found page but with HTTP 200 (streamed); revisit in Phase 4 SEO.
 
 ## Sample products (for review only)
@@ -62,15 +69,23 @@ Each work session picks up from here. Update it at the end of every session.
 - Home category tiles use sketch images from `apps/web/public/categories/` (Cardigans tile = SET 03 jackets). Replace with real photos later.
 
 ## Next up (suggested order)
-1. Phase 3: Cash on Delivery checkout — the store is open but customers can't order yet
-2. Nightly backups copied to R2 (today they stay on the server only; photos are already safe in R2)
+1. Owner: Resend account + keys (order emails), private `saf-backups` R2 bucket + keys (see README → Deployment)
+2. Owner: approve or change the draft policies; send contact/social links
 3. Owner content: real products + photos, VAT answer, courier rates, size measurements, policy texts
-4. Rest of Phase 2 (About, Contact, Policies, Blog), then Paymob
+4. Paymob (cards, wallets, instalments)
+5. Launch: remove sample products, set `STORE_OPEN=true`, place one real order
+
+Platform decision 2026-12-16: stay on Medusa, not Shopify (monthly fee, plus 2% on card payments because Shopify Payments isn't in Egypt).
+Reconsider if checkout isn't reliable by the end of January 2027 or nobody can maintain the server.
 
 ## Phase 3 — Checkout
-- [ ] Cart page has a disabled "Checkout — coming soon" button to replace
-- [ ] Cash on Delivery, Paymob, shipping rates, order emails (Resend), WhatsApp
+- [x] 2026-12-16: Cash on Delivery checkout: `/checkout` (guest; mobile required, email optional) → `/order-confirmed`.
+      Fee per governorate comes from Medusa; the order is refused if the total differs from what the customer saw.
+      Sample products (SKU `DEMO-…`) can't be ordered unless `CHECKOUT_TEST=true`.
+- [x] 2026-12-16: order emails to customer + owner (`apps/backend/src/subscribers/order-placed.ts`), inactive until Resend keys are set
+- [x] 2026-12-16: backup script can copy to a private R2 bucket, inactive until `BACKUP_S3_*` is set
+- [ ] Paymob, WhatsApp
 
 ## Phase 4 — Launch
 - [ ] SEO, analytics, Meta Pixel, performance, QA, domain
-- [x] Store open (`STORE_OPEN=true`), shop pages indexable (noindex removed 2026-12-14)
+- [ ] `STORE_OPEN=true` (shop pages become indexable automatically)

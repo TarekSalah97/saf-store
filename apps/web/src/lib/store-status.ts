@@ -12,3 +12,19 @@ export async function isStoreOpen() {
   await connection();
   return process.env.STORE_OPEN === "true";
 }
+
+/** Sample products (see demo-products.ts) have SKUs starting with this; they must never be sold. */
+const DEMO_SKU = "DEMO-";
+
+/**
+ * Whether this bag can be checked out.
+ * CHECKOUT_TEST=true lets the owner place test orders before launch, samples included.
+ */
+export async function checkoutStatus(
+  items: { variant_sku?: string | null }[],
+): Promise<"open" | "closed" | "samples"> {
+  const open = await isStoreOpen();
+  if (process.env.CHECKOUT_TEST === "true") return "open";
+  if (!open) return "closed";
+  return items.some((i) => i.variant_sku?.startsWith(DEMO_SKU)) ? "samples" : "open";
+}

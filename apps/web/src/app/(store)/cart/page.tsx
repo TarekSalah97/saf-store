@@ -1,30 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { updateLine } from "@/app/actions/cart";
+import { LineControls } from "@/components/store/line-controls";
 import { ProductImage } from "@/components/store/product-image";
 import { cartCount, getCart } from "@/lib/medusa/cart";
 import type { LineItem } from "@/lib/medusa/types";
+import { WaitlistForm } from "@/components/waitlist-form";
+import { checkoutStatus } from "@/lib/store-status";
 import { DELIVERY_FROM, formatPrice, FREE_SHIPPING_THRESHOLD } from "@/lib/shop";
 
 export const metadata: Metadata = { title: "Your bag" };
-
-function QtyButton({ line, quantity, label, children }: { line: LineItem; quantity: number; label: string; children: React.ReactNode }) {
-  return (
-    <form action={updateLine}>
-      <input type="hidden" name="lineId" value={line.id} />
-      <input type="hidden" name="quantity" value={quantity} />
-      <button
-        type="submit"
-        aria-label={label}
-        disabled={quantity > 10}
-        className="grid h-10 w-10 place-items-center rounded-full text-lg hover:bg-ice disabled:opacity-30"
-      >
-        {children}
-      </button>
-    </form>
-  );
-}
 
 function Line({ line }: { line: LineItem }) {
   const href = line.product_handle ? `/products/${line.product_handle}` : "/shop";
@@ -43,26 +28,7 @@ function Line({ line }: { line: LineItem }) {
           </div>
           <p className="whitespace-nowrap sm:text-right">{formatPrice(line.unit_price * line.quantity)}</p>
         </div>
-        <div className="mt-auto flex items-center justify-between pt-3">
-          <div className="flex items-center rounded-full border-[1.5px] border-chocolate">
-            <QtyButton line={line} quantity={line.quantity - 1} label="Decrease quantity">
-              −
-            </QtyButton>
-            <span className="w-6 text-center text-sm" aria-label="Quantity">
-              {line.quantity}
-            </span>
-            <QtyButton line={line} quantity={line.quantity + 1} label="Increase quantity">
-              +
-            </QtyButton>
-          </div>
-          <form action={updateLine}>
-            <input type="hidden" name="lineId" value={line.id} />
-            <input type="hidden" name="quantity" value="0" />
-            <button type="submit" className="py-2.5 pl-3 text-sm underline underline-offset-4 hover:text-cherry">
-              Remove
-            </button>
-          </form>
-        </div>
+        <LineControls lineId={line.id} quantity={line.quantity} />
       </div>
     </li>
   );
@@ -86,6 +52,7 @@ async function CartContents() {
     );
   }
 
+  const status = await checkoutStatus(items);
   const count = cartCount(cart);
   const subtotal = cart.item_total;
   const toFree = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
@@ -131,15 +98,24 @@ async function CartContents() {
           Delivery depends on your governorate and is calculated at checkout.
         </p>
 
-        {/* Phase 3: checkout (cash on delivery, Paymob). */}
-        <button
-          type="button"
-          disabled
-          className="w-full cursor-not-allowed rounded-full bg-cherry px-6 py-4 font-bold tracking-wider text-white uppercase opacity-50"
-        >
-          Checkout — coming soon
-        </button>
-        <p className="text-center text-xs">Pay cash on delivery · No card needed</p>
+        {status === "open" ? (
+          <>
+            <Link
+              href="/checkout"
+              className="block w-full rounded-full bg-cherry px-6 py-4 text-center font-bold tracking-wider text-white uppercase transition hover:bg-chocolate"
+            >
+              Checkout
+            </Link>
+            <p className="text-center text-xs">Pay cash on delivery · No card needed</p>
+          </>
+        ) : (
+          <div className="space-y-3 border-t border-chocolate/20 pt-4">
+            <p className="text-sm">
+              <strong>Orders aren’t open yet.</strong> Leave your email and we’ll tell you first.
+            </p>
+            <WaitlistForm source="bag" compact />
+          </div>
+        )}
       </aside>
     </div>
   );

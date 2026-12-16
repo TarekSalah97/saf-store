@@ -19,6 +19,7 @@ const schema = z.object({
     .transform((v) => v.replace(/[\s-]/g, ""))
     .refine((v) => v === "" || /^(\+20|0020|0)?1[0125]\d{8}$/.test(v), "Please enter a valid Egyptian mobile number.")
     .optional(),
+  source: z.enum(["coming-soon", "footer", "bag"]).catch("coming-soon"),
 });
 
 export async function joinWaitlist(_prev: WaitlistState, formData: FormData): Promise<WaitlistState> {
@@ -29,6 +30,7 @@ export async function joinWaitlist(_prev: WaitlistState, formData: FormData): Pr
     email: formData.get("email") ?? "",
     name: formData.get("name") || undefined,
     phone: formData.get("phone") || undefined,
+    source: formData.get("source"),
   });
   if (!parsed.success) {
     return { status: "error", message: parsed.error.issues[0]?.message ?? "Invalid input." };
@@ -47,7 +49,7 @@ export async function joinWaitlist(_prev: WaitlistState, formData: FormData): Pr
   try {
     await db
       .insert(waitlist)
-      .values({ ...parsed.data, phone: parsed.data.phone || null, source: "coming-soon" })
+      .values({ ...parsed.data, phone: parsed.data.phone || null })
       .onConflictDoNothing({ target: waitlist.email });
     return { status: "success" };
   } catch (err) {

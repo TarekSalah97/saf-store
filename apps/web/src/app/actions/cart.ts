@@ -73,16 +73,16 @@ const lineSchema = z.object({
   quantity: z.coerce.number().int().min(0).max(MAX_QTY),
 });
 
-/** Sets a line's quantity; 0 removes it. Used by the cart page's +/−/remove buttons. */
-export async function updateLine(formData: FormData) {
+/** Sets a line's quantity; 0 removes it. Returns a message if it couldn't. */
+export async function updateLine(_prev: string | null, formData: FormData): Promise<string | null> {
   const parsed = lineSchema.safeParse({
     lineId: formData.get("lineId"),
     quantity: formData.get("quantity"),
   });
   const cart = await getCart();
-  if (!parsed.success || !cart) return;
+  if (!parsed.success || !cart) return null;
   const { lineId, quantity } = parsed.data;
-  if (!cart.items.some((i) => i.id === lineId)) return;
+  if (!cart.items.some((i) => i.id === lineId)) return null;
 
   try {
     if (quantity === 0) {
@@ -95,7 +95,8 @@ export async function updateLine(formData: FormData) {
       });
     }
   } catch (err) {
-    friendly(err);
+    return friendly(err);
   }
   refresh();
+  return null;
 }
